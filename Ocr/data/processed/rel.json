@@ -1,0 +1,78 @@
+{
+    "source_image": "rel.jpg",
+    "student": {
+        "name": "NGEHO Andrianina Antonio Claret",
+        "birth_date": "05 Mars 2004",
+        "option": "S"
+    },
+    "subjects": [
+        {
+            "name": "Mathématiques Générales",
+            "score": 85.5,
+            "max_score": 120.0,
+            "coefficient": 6
+        },
+        {
+            "name": "Sciences Naturelles",
+            "score": 75.0,
+            "max_score": 120.0,
+            "coefficient": 6
+        },
+        {
+            "name": "Sciences Physiques",
+            "score": 52.5,
+            "max_score": 120.0,
+            "coefficient": 6
+        },
+        {
+            "name": "Malagasy",
+            "score": 33.0,
+            "max_score": 60.0,
+            "coefficient": 3
+        },
+        {
+            "name": "Espagnol",
+            "score": 22.0,
+            "max_score": 40.0,
+            "coefficient": 2
+        },
+        {
+            "name": "Français",
+            "score": 31.5,
+            "max_score": 40.0,
+            "coefficient": 2
+        },
+        {
+            "name": "Histoire-Géographie",
+            "score": 31.0,
+            "max_score": 40.0,
+            "coefficient": 2
+        },
+        {
+            "name": "Philosophie",
+            "score": 28.0,
+            "max_score": 40.0,
+            "coefficient": 2
+        },
+        {
+            "name": "Education Physique et Sportive",
+            "score": 22.0,
+            "max_score": 40.0,
+            "coefficient": 2
+        },
+        {
+            "name": "Sciences Economiques et Sociales",
+            "score": 11.0,
+            "max_score": 20.0,
+            "coefficient": 1
+        }
+    ],
+    "summary": {
+        "total": 391.5,
+        "max_total": 640.0,
+        "coefficient_total": 32,
+        "average": 12.23,
+        "mention": "Assez bien",
+        "decision": "Admis"
+    }
+}
