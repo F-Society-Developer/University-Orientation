@@ -1,0 +1,94 @@
+# ----- Environnements virtuels -----
+.venv/
+venv/
+ENV/
+env/
+.venv.bak/
+venv.bak/
+
+# ----- Fichiers Python compilés -----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+
+# ----- Distributions / Paquets -----
+*.egg-info/
+*.egg
+dist/
+build/
+develop-eggs/
+downloads/
+eggs/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+
+# ----- Tests et couverture -----
+.pytest_cache/
+.coverage
+coverage.xml
+*.cover
+.hypothesis/
+.tox/
+nosetests.xml
+htmlcov/
+
+# ----- MyPy / Type checking -----
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+
+# ----- Logs et bases de données -----
+*.log
+*.sqlite
+*.sqlite3
+
+# ----- Fichiers d'environnement et secrets -----
+.env
+.env.local
+.env.*.local
+*.secret
+*.pem
+*.key
+
+# ----- IDEs et éditeurs -----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.iml
+.project
+.pydevproject
+.settings/
+
+# ----- Jupyter Notebooks -----
+.ipynb_checkpoints/
+*.ipynb
+
+# ----- Fichiers spécifiques à l'OS -----
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ----- Fichiers de logs de déploiement -----
+*.pid
+*.seed
+*.pid.lock
+
+# ----- Rapport de dépendances -----
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ----- Autres fichiers temporaires -----
+*.tmp
+*.temp
+*.bak
+*.cache
