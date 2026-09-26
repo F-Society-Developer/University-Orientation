@@ -3,11 +3,11 @@ import os
 
 from paddleocr import PaddleOCR
 
-
+from normalization.normalizer import normalize_data
 from extraction.table_extactor import extract_table
 from extraction.student_extractor import extract_student_info
 from extraction.summary_extractor import extract_summary
-
+from validation.data_validator import validate_data
 
 # ============================================================
 # 1. Configuration OCR
@@ -23,10 +23,10 @@ ocr = PaddleOCR(
 # 2. Chemins
 # ============================================================
 
-image_path = "../data/raw/rel.jpg"
+image_path = "../data/raw/shadowrel.jpeg"
 
 output_dir = "../data/processed"
-output_file = os.path.join(output_dir, "releve1.json")
+output_file = os.path.join(output_dir, "shadow5.json")
 
 
 # Créer le dossier si nécessaire
@@ -50,7 +50,16 @@ for res in result:
 
     texts = res["rec_texts"]
     polys = res["rec_polys"]
+    # print("\n===== TEXTES + POSITIONS =====")
 
+    # for text, poly in zip(texts, polys):
+
+    #     x = int(poly[:, 0].min())
+    #     y = int(poly[:, 1].min())
+
+    #     print(
+    #         f"X={x:4d} | Y={y:4d} | {text}"
+    #     )
     # --------------------------------------------------------
     # Extraction des informations étudiant
     # --------------------------------------------------------
@@ -71,17 +80,49 @@ for res in result:
     # --------------------------------------------------------
 
     summary = extract_summary(texts,polys)
+    # ========================================================
+    # VALIDATION DES DONNÉES
+    # ========================================================
+    # Première validation
+    initial_quality = validate_data(
+        student,
+        subjects,
+        summary
+    )
 
+
+    data_quality = validate_data(
+        student,
+        subjects,
+        summary
+    )
+
+    normalized_data = normalize_data(
+    student=student,
+    subjects=subjects,
+    summary=summary,
+    source_image=os.path.basename(image_path),
+    student_id="STU_0001"
+    )
+
+    # Validation des données normalisées
+    final_quality = validate_data(
+        normalized_data["student"],
+        normalized_data["subjects"],
+        normalized_data["summary"]
+    )
+    normalized_data["data_quality"] = data_quality
+    normalized_data["final_quality"] = final_quality
     # ========================================================
     # 5. Construire les données finales
     # ========================================================
 
-    data = {
-        "student": student,
-        "subjects": subjects,
-        "summary": summary
-    }
-
+    # data = {
+    #     "student": student,
+    #     "subjects": subjects,
+    #     "summary": summary
+    # }
+    data = normalized_data
 
     # ========================================================
     # 6. Affichage
