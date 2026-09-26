@@ -1,188 +1,451 @@
 import re
 
 
-# Coordonnées approximatives des colonnes de TON relevé
-MATIERE_MAX_X = 1000
-COEF_MIN_X = 1800
-COEF_MAX_X = 2150
-NOTE_MIN_X = 2150
-NOTE_MAX_X = 2500
-NOTE_MAX_MIN_X = 2500
+# ============================================================
+# UTILITAIRES
+# ============================================================
 
-# Zone verticale du tableau
-TABLE_MIN_Y = 1400
-TABLE_MAX_Y = 2800
-
-# Distance verticale maximale entre une matière et ses valeurs
-ROW_Y_TOLERANCE = 150
-
-
-def get_position(poly):
-    """
-    Récupère la position approximative d'un texte
-    à partir de son polygone OCR.
-    """
-
-    x = min(int(point[0]) for point in poly)
-    y = min(int(point[1]) for point in poly)
-
-    return x, y
-IGNORED_SUBJECTS = {
-    "Total.",
-    "Total",
-}
-
-def classify_column(x):
-    """
-    Détermine la colonne à partir de la position X.
-    """
-
-    if x < MATIERE_MAX_X:
-        return "matiere"
-
-    if COEF_MIN_X <= x < COEF_MAX_X:
-        return "coefficient"
-
-    if NOTE_MIN_X <= x < NOTE_MAX_X:
-        return "note"
-
-    if x >= NOTE_MAX_MIN_X:
-        return "note_max"
-
-    return "unknown"
-
-
-def normalize_number(text):
-    """
-    Transforme :
-        75,00  -> 75.0
-        12,23  -> 12.23
-        40     -> 40.0
-    """
-
-    text = text.strip()
-    text = text.replace(" ", "")
-    text = text.replace(",", ".")
-
-    # Vérifie que c'est bien un nombre
-    if not re.fullmatch(r"\d+(?:\.\d+)?", text):
-        return None
-
-    return float(text)
+def clean_text(text):
+    return " ".join(text.strip().split())
 
 
 def is_number(text):
-    """
-    Vérifie si un texte correspond à un nombre.
-    """
-    return normalize_number(text) is not None
 
+    text = text.strip().replace(",", ".")
+
+    return bool(
+        re.fullmatch(
+            r"\d+(?:\.\d+)?",
+            text
+        )
+    )
+
+
+def to_number(text):
+
+    text = text.strip().replace(",", ".")
+
+    try:
+        value = float(text)
+
+        if value.is_integer():
+            return int(value)
+
+        return value
+
+    except ValueError:
+        return None
+
+
+def center_x(poly):
+
+    return (
+        float(poly[:, 0].min()) +
+        float(poly[:, 0].max())
+    ) / 2
+
+
+def center_y(poly):
+
+    return (
+        float(poly[:, 1].min()) +
+        float(poly[:, 1].max())
+    ) / 2
+
+
+# ============================================================
+# EXTRACTION TABLEAU
+# ============================================================
 
 def extract_table(texts, polys):
 
-    elements = []
-
-    # --------------------------------------------------
-    # 1. Récupérer les textes + coordonnées
-    # --------------------------------------------------
+    items = []
 
     for text, poly in zip(texts, polys):
 
-        x, y = get_position(poly)
+        text = clean_text(text)
 
-        if TABLE_MIN_Y <= y <= TABLE_MAX_Y:
+        if not text:
+            continue
 
-            elements.append({
-                "text": text.strip(),
-                "x": x,
-                "y": y,
-                "column": classify_column(x)
-            })
+        items.append({
+            "text": text,
+            "x": center_x(poly),
+            "y": center_y(poly)
+        })
 
-    # --------------------------------------------------
-    # 2. Identifier les matières
-    # --------------------------------------------------
 
-    subjects = [
-        element
-        for element in elements
-        if element["column"] == "matiere"
-        and not is_number(element["text"])
-        and element["text"] not in IGNORED_SUBJECTS
-    ]
+    # ========================================================
+    # 1. RECHERCHE DU HEADER
+    # ========================================================
 
-    results = []
+    header_items = {}
 
-    # --------------------------------------------------
-    # 3. Pour chaque matière
-    # --------------------------------------------------
+    for item in items:
 
-    for subject in subjects:
+        text = (
+            item["text"]
+            .lower()
+            .strip()
+        )
+
+        if text in {
+            "matières",
+            "matieres"
+        }:
+
+            header_items["subject"] = item
+
+        elif text in {
+            "coef.",
+            "coef"
+        }:
+
+            header_items["coefficient"] = item
+
+        elif text == "note":
+
+            header_items["score"] = item
+
+        elif text in {
+            "note max",
+            "notemax"
+        }:
+
+            header_items["max_score"] = item
+
+
+    # ========================================================
+    # VÉRIFICATION DES COLONNES
+    # ========================================================
+
+    if "subject" not in header_items:
+
+        print(
+            "[WARNING] Colonne 'Matières' introuvable."
+        )
+
+        return []
+
+
+    subject_header = header_items["subject"]
+
+    table_start_y = subject_header["y"]
+
+
+    # ========================================================
+    # DÉTERMINER LES X DES COLONNES
+    # ========================================================
+
+    subject_x = header_items["subject"]["x"]
+
+    coefficient_x = (
+        header_items["coefficient"]["x"]
+        if "coefficient" in header_items
+        else None
+    )
+
+    score_x = (
+        header_items["score"]["x"]
+        if "score" in header_items
+        else None
+    )
+
+    max_score_x = (
+        header_items["max_score"]["x"]
+        if "max_score" in header_items
+        else None
+    )
+
+
+    print("\n===== COLONNES TABLEAU =====")
+
+    print(
+        f"Matière   X = {subject_x:.0f}"
+    )
+
+    print(
+        f"Coef      X = "
+        f"{coefficient_x:.0f}"
+        if coefficient_x is not None
+        else "Coef      : introuvable"
+    )
+
+    print(
+        f"Note      X = "
+        f"{score_x:.0f}"
+        if score_x is not None
+        else "Note      : introuvable"
+    )
+
+    print(
+        f"Note Max  X = "
+        f"{max_score_x:.0f}"
+        if max_score_x is not None
+        else "Note Max  : introuvable"
+    )
+
+
+    # ========================================================
+    # 2. LOCALISER TOTAL
+    # ========================================================
+
+    total_y = float("inf")
+
+    for item in items:
+
+        text = item["text"].lower().strip()
+
+        if text in {
+            "total",
+            "total."
+        }:
+
+            if item["y"] > table_start_y:
+
+                total_y = item["y"]
+                break
+
+
+    # ========================================================
+    # 3. EXTRAIRE LES MATIÈRES
+    # ========================================================
+
+    subjects_items = []
+
+    for item in items:
+
+        if not (
+            table_start_y < item["y"] < total_y
+        ):
+            continue
+
+
+        # -----------------------------------------------
+        # Une matière est dans la zone gauche
+        # -----------------------------------------------
+
+        if item["x"] >= (
+            coefficient_x
+            if coefficient_x is not None
+            else subject_x + 300
+        ):
+
+            continue
+
+
+        text = item["text"]
+
+
+        # -----------------------------------------------
+        # Ignorer les headers
+        # -----------------------------------------------
+
+        if text.lower() in {
+            "matières",
+            "matieres",
+            "coef.",
+            "coef",
+            "note",
+            "note max",
+            "total"
+        }:
+
+            continue
+
+
+        # -----------------------------------------------
+        # Une matière doit contenir des lettres
+        # -----------------------------------------------
+
+        if not re.search(
+            r"[A-Za-zÀ-ÿ]",
+            text
+        ):
+
+            continue
+
+
+        subjects_items.append(item)
+
+
+    # Trier verticalement
+
+    subjects_items.sort(
+        key=lambda item: item["y"]
+    )
+
+
+    # ========================================================
+    # 4. EXTRACTION DES VALEURS
+    # ========================================================
+
+    subjects = []
+
+
+    for index, subject in enumerate(
+        subjects_items
+    ):
 
         subject_y = subject["y"]
 
-        result = {
-            "name": subject["text"],
-            "score": None,
-            "max_score": None,
-            "coefficient": None
-        }
 
-        # --------------------------------------------------
-        # 4. Chercher la valeur la PLUS PROCHE
-        #    de la matière pour chaque colonne
-        # --------------------------------------------------
+        # ----------------------------------------------------
+        # Déterminer les limites verticales
+        # ----------------------------------------------------
 
-        for column in ["note", "note_max", "coefficient"]:
+        if index > 0:
 
-            candidates = [
-                element
-                for element in elements
-                if element["column"] == column
-                and is_number(element["text"])
-            ]
-
-            if not candidates:
-                continue
-
-            # Trier par distance verticale
-            candidates.sort(
-                key=lambda element:
-                abs(element["y"] - subject_y)
+            previous_y = (
+                subjects_items[index - 1]["y"]
             )
 
-            best = candidates[0]
+            upper_limit = (
+                previous_y + subject_y
+            ) / 2
 
-            distance = abs(best["y"] - subject_y)
+        else:
 
-            # Une valeur située trop loin n'appartient
-            # probablement pas à cette ligne.
-            if distance > 70:
+            upper_limit = (
+                subject_y - 30
+            )
+
+
+        if index < len(subjects_items) - 1:
+
+            next_y = (
+                subjects_items[index + 1]["y"]
+            )
+
+            lower_limit = (
+                subject_y + next_y
+            ) / 2
+
+        else:
+
+            lower_limit = (
+                subject_y + 30
+            )
+
+
+        # ----------------------------------------------------
+        # Recherche des nombres
+        # ----------------------------------------------------
+
+        coefficient = None
+        score = None
+        max_score = None
+
+
+        for item in items:
+
+            # zone verticale
+            if not (
+                upper_limit <= item["y"] <= lower_limit
+            ):
+
                 continue
 
-            value = normalize_number(best["text"])
 
-            if value is None:
+            if not is_number(
+                item["text"]
+            ):
+
                 continue
 
-            if column == "note":
-                result["score"] = value
 
-            elif column == "note_max":
-                result["max_score"] = value
+            x = item["x"]
 
-            elif column == "coefficient":
-                result["coefficient"] = int(value)
 
-        # --------------------------------------------------
-        # 5. Garder uniquement les lignes complètes
-        # --------------------------------------------------
+            # ------------------------------------------------
+            # COEFFICIENT
+            # ------------------------------------------------
+
+            if coefficient_x is not None:
+
+                if abs(
+                    x - coefficient_x
+                ) < abs(
+                    x - (
+                        score_x
+                        if score_x is not None
+                        else coefficient_x + 100
+                    )
+                ):
+
+                    # vérifier qu'il est proche
+                    if abs(
+                        x - coefficient_x
+                    ) < 100:
+
+                        coefficient = to_number(
+                            item["text"]
+                        )
+
+
+            # ------------------------------------------------
+            # NOTE
+            # ------------------------------------------------
+
+            if score_x is not None:
+
+                if abs(
+                    x - score_x
+                ) < 100:
+
+                    score = to_number(
+                        item["text"]
+                    )
+
+
+            # ------------------------------------------------
+            # NOTE MAX
+            # ------------------------------------------------
+
+            if max_score_x is not None:
+
+                if abs(
+                    x - max_score_x
+                ) < 120:
+
+                    max_score = to_number(
+                        item["text"]
+                    )
+
+
+        # ====================================================
+        # VALIDATION
+        # ====================================================
 
         if (
-            result["score"] is not None
-            and result["max_score"] is not None
-            and result["coefficient"] is not None
+            coefficient is None
+            or score is None
+            or max_score is None
         ):
-            results.append(result)
 
-    return results
+            print(
+                f"[WARNING] Ligne incomplète : "
+                f"{subject['text']}"
+            )
+
+            continue
+
+
+        # ====================================================
+        # AJOUT
+        # ====================================================
+
+        subjects.append({
+
+            "name": subject["text"],
+
+            "score": score,
+
+            "max_score": max_score,
+
+            "coefficient": coefficient
+
+        })
+
+
+    return subjects
