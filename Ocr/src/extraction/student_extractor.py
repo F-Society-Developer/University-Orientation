@@ -1,181 +1,528 @@
 import re
 
 
-def get_position(poly):
-    x = min(int(point[0]) for point in poly)
-    y = min(int(point[1]) for point in poly)
+# ============================================================
+# UTILITAIRES
+# ============================================================
 
-    return x, y
+def clean_text(text):
+    return " ".join(text.strip().split())
 
 
-def is_date(text):
+def normalize_date(text):
     """
-    Vérifie si le texte ressemble à une date.
-    Exemples :
-        05 Mars 2004
-        12 Janvier 2003
+    Extrait une date du type :
+    02 Janvier 2005
+    05 Mars 2004
     """
 
     months = (
         "janvier|février|fevrier|mars|avril|mai|juin|"
-        "juillet|août|aout|septembre|octobre|novembre|décembre|decembre"
+        "juillet|août|aout|septembre|octobre|novembre|"
+        "décembre|decembre"
     )
 
-    pattern = rf"^\d{{1,2}}\s+(?:{months})\s+\d{{4}}$"
+    pattern = rf"\b\d{{1,2}}\s+(?:{months})\s+\d{{4}}\b"
 
-    return bool(
-        re.match(
-            pattern,
-            text.strip(),
-            re.IGNORECASE
-        )
+    match = re.search(
+        pattern,
+        text,
+        re.IGNORECASE
     )
 
+    if match:
+        return match.group(0)
 
-def clean_text(text):
+    return None
+
+
+def normalize_spaces(text):
+    return re.sub(r"\s+", " ", text).strip()
+
+
+# ============================================================
+# VALIDATION NOM
+# ============================================================
+
+def is_valid_name(text):
     """
-    Nettoie légèrement le texte OCR.
+    Vérifie si un texte ressemble réellement
+    à un nom/prénom d'étudiant.
     """
 
-    return " ".join(text.strip().split())
+    text = clean_text(text)
 
+    if not text:
+        return False
+
+    upper = text.upper()
+
+    # --------------------------------------------------------
+    # Textes explicitement interdits
+    # --------------------------------------------------------
+
+    forbidden = [
+        "OFFICE DU BACCALAUREAT",
+        "OFFICE DU BACCALAURÉAT",
+        "UNIVERSITE DE FIANARANTSOA",
+        "UNIVERSITÉ DE FIANARANTSOA",
+        "BACCALAUREAT DE L'ENSEIGNEMENT GENERAL",
+        "BACCALAURÉAT DE L'ENSEIGNEMENT SECONDAIRE",
+        "RELEVEDESNOTES",
+        "RELEVE DES NOTES",
+        "M. ",
+        "MME ",
+        "MONSIEUR",
+        "MADAME",
+    ]
+
+    for forbidden_text in forbidden:
+
+        if forbidden_text in upper:
+            return False
+
+    # --------------------------------------------------------
+    # Labels
+    # --------------------------------------------------------
+
+    forbidden_words = [
+        "OPTION",
+        "CENTRE",
+        "NUMERO",
+        "INSCRIPTION",
+        "ANNEE",
+        "ANNÉE",
+        "NE LE",
+        "NÉ LE",
+        "NE(E) LE",
+        "NÉ(E) LE",
+        "A TAMBOHOBE",
+    ]
+
+    for word in forbidden_words:
+
+        if word in upper:
+            return False
+
+    # --------------------------------------------------------
+    # Un nom doit contenir plusieurs mots
+    # --------------------------------------------------------
+
+    words = text.split()
+
+    if len(words) < 2:
+        return False
+
+    # --------------------------------------------------------
+    # Pas de chiffres
+    # --------------------------------------------------------
+
+    if any(char.isdigit() for char in text):
+        return False
+
+    # --------------------------------------------------------
+    # Nombre de mots réellement alphabétiques
+    # --------------------------------------------------------
+
+    alpha_words = [
+        word
+        for word in words
+        if any(char.isalpha() for char in word)
+    ]
+
+    if len(alpha_words) < 2:
+        return False
+
+    # --------------------------------------------------------
+    # Éviter les phrases trop longues
+    # --------------------------------------------------------
+
+    if len(words) > 8:
+        return False
+
+    return True
+
+
+# ============================================================
+# EXTRACTION ÉTUDIANT
+# ============================================================
 
 def extract_student_info(texts, polys):
 
-    elements = []
-
-    # ==================================================
-    # 1. Texte + position
-    # ==================================================
+    items = []
 
     for text, poly in zip(texts, polys):
 
-        x, y = get_position(poly)
+        text = clean_text(text)
 
-        elements.append({
-            "text": clean_text(text),
+        if not text:
+            continue
+
+        x = int(poly[:, 0].min())
+        y = int(poly[:, 1].min())
+
+        x_center = int(
+            (poly[:, 0].min() + poly[:, 0].max()) / 2
+        )
+
+        y_center = int(
+            (poly[:, 1].min() + poly[:, 1].max()) / 2
+        )
+
+        items.append({
+            "text": text,
             "x": x,
-            "y": y
+            "y": y,
+            "x_center": x_center,
+            "y_center": y_center
         })
 
-    student = {
-        "name": None,
-        "birth_date": None,
-        "option": None
-    }
 
-    # ==================================================
-    # 2. Date de naissance
-    # ==================================================
+    # ========================================================
+    # NOM
+    # ========================================================
 
-    birth_index = None
+    name = None
 
-    for i, element in enumerate(elements):
+    # --------------------------------------------------------
+    # CAS 1
+    #
+    # Monsieur RANDRIANAIVO Harimahefa Christophe
+    # Madame XXXXX
+    # M. XXXXX
+    # Mme XXXXX
+    # --------------------------------------------------------
 
-        text = element["text"].lower()
+    title_pattern = re.compile(
+        r"^(?:Monsieur|Madame|Mme|M\.|Mlle|Mlle\.)\s+(.+)$",
+        re.IGNORECASE
+    )
 
-        if "né(e) le" in text or "ne(e) le" in text:
+    for item in items:
 
-            birth_index = i
+        match = title_pattern.match(
+            item["text"]
+        )
 
-            # Chercher la date juste après
-            for next_element in elements[i + 1:i + 5]:
+        if not match:
+            continue
 
-                if is_date(next_element["text"]):
+        candidate = clean_text(
+            match.group(1)
+        )
 
-                    student["birth_date"] = next_element["text"]
-                    break
+        if is_valid_name(candidate):
 
+            name = candidate
             break
 
-    # ==================================================
-    # 3. Nom de l'étudiant
-    # ==================================================
 
-    # Dans le relevé, le nom se trouve généralement
-    # après le titre "RELEVE DES NOTES" et avant
-    # les informations "Mme-Mlle-M." / "né(e) le".
+    # --------------------------------------------------------
+    # CAS 2
+    #
+    # Mme-Mlle-M.
+    # NGEHO Andrianina Antonio Claret
+    #
+    # On cherche un texte proche du titre.
+    # --------------------------------------------------------
 
-    releve_index = None
+    if name is None:
 
-    for i, element in enumerate(elements):
+        title_item = None
 
-        text = element["text"].lower().replace(" ", "")
+        for item in items:
 
-        if "relevedesnotes" in text:
-            releve_index = i
-            break
+            normalized = (
+                item["text"]
+                .upper()
+                .replace("-", "")
+                .replace(" ", "")
+            )
 
-    if releve_index is not None:
+            if normalized in [
+                "MMEMLLEM.",
+                "MMEMLLEM",
+            ]:
+
+                title_item = item
+                break
+
+
+        if title_item:
+
+            candidates = []
+
+            for item in items:
+
+                if item is title_item:
+                    continue
+
+                # Le nom doit être proche verticalement
+                if abs(
+                    item["y_center"] -
+                    title_item["y_center"]
+                ) > 180:
+
+                    continue
+
+                # Le nom doit généralement être
+                # à droite du titre
+                if item["x_center"] <= title_item["x_center"]:
+                    continue
+
+                if not is_valid_name(item["text"]):
+                    continue
+
+                candidates.append(item)
+
+
+            if candidates:
+
+                candidates.sort(
+                    key=lambda item: (
+                        abs(
+                            item["y_center"] -
+                            title_item["y_center"]
+                        ),
+                        item["x_center"]
+                    )
+                )
+
+                name = candidates[0]["text"]
+
+
+    # --------------------------------------------------------
+    # CAS 3
+    #
+    # Si le relevé contient directement :
+    #
+    # Monsieur RANDRIANAIVO...
+    #
+    # le CAS 1 suffit normalement.
+    #
+    # Sinon on recherche dans la zone des informations
+    # personnelles.
+    # --------------------------------------------------------
+
+    if name is None:
 
         candidates = []
 
-        # Déterminer la limite de recherche
-        end_index = birth_index if birth_index is not None else len(elements)
+        for item in items:
 
-        for element in elements[releve_index + 1:end_index]:
-
-            text = element["text"]
-
-            lower = text.lower()
-
-            # Ignorer les textes administratifs
-            if (
-                "mme" in lower
-                or "mlle" in lower
-                or "monsieur" in lower
-                or "madame" in lower
-                or "né" in lower
-                or "ne" == lower
-                or lower == "à"
-                or "centre" in lower
-                or "numéro" in lower
-                or "numero" in lower
-                or "option" in lower
+            # Zone approximative des informations étudiant
+            if not (
+                450 <= item["y_center"] <= 1000
             ):
                 continue
 
-            # Ignorer les dates
-            if is_date(text):
+            if not is_valid_name(item["text"]):
                 continue
 
-            # Ignorer les textes très courts
-            if len(text) < 3:
+            # Vérifier qu'il n'agit pas d'une date
+            if normalize_date(item["text"]):
                 continue
 
-            candidates.append(element)
+            # Ne pas prendre un texte placé à droite
+            # correspondant à l'adresse
+            if item["x_center"] > 1900:
+                continue
 
-        # Le nom est généralement le premier candidat
-        # suffisamment long après "RELEVE DES NOTES"
+            candidates.append(item)
+
+
         if candidates:
 
-            student["name"] = candidates[0]["text"]
+            # On privilégie les textes les plus hauts
+            candidates.sort(
+                key=lambda item: (
+                    item["y_center"],
+                    item["x_center"]
+                )
+            )
 
-    # ==================================================
-    # 4. Option
-    # ==================================================
+            name = candidates[0]["text"]
 
-    for i, element in enumerate(elements):
 
-        text = element["text"].lower().strip()
+    # ========================================================
+    # DATE DE NAISSANCE
+    # ========================================================
 
-        if text == "option":
+    birth_date = None
 
-            # Chercher la valeur située juste après
-            for next_element in elements[i + 1:i + 4]:
+    # --------------------------------------------------------
+    # Cas :
+    #
+    # Né le 02 Janvier 2005
+    # Né(e) le 05 Mars 2004
+    # --------------------------------------------------------
 
-                value = next_element["text"].strip()
+    birth_pattern = re.compile(
+        r"(?:né|née|ne)"
+        r"(?:\s*\(e\))?"
+        r"\s+le\s+"
+        r"(.+)",
+        re.IGNORECASE
+    )
 
-                # Une option est généralement courte :
-                # S, A, C, D, etc.
-                if (
-                    len(value) <= 3
-                    and not is_date(value)
-                    and value
+    for item in items:
+
+        match = birth_pattern.search(
+            item["text"]
+        )
+
+        if match:
+
+            date = normalize_date(
+                match.group(1)
+            )
+
+            if date:
+
+                birth_date = date
+                break
+
+
+    # --------------------------------------------------------
+    # Cas date séparée
+    #
+    # né(e) le
+    # 05 Mars 2004
+    # --------------------------------------------------------
+
+    if birth_date is None:
+
+        birth_label = None
+
+        for item in items:
+
+            if re.search(
+                r"né(?:e)?(?:\(e\))?\s+le",
+                item["text"],
+                re.IGNORECASE
+            ):
+
+                birth_label = item
+                break
+
+
+        if birth_label:
+
+            candidates = []
+
+            for item in items:
+
+                if item is birth_label:
+                    continue
+
+                if not normalize_date(
+                    item["text"]
                 ):
-                    student["option"] = value
-                    break
+                    continue
 
-            break
+                # Même zone verticale
+                if abs(
+                    item["y_center"] -
+                    birth_label["y_center"]
+                ) > 120:
 
-    return student
+                    continue
+
+                candidates.append(item)
+
+
+            if candidates:
+
+                candidates.sort(
+                    key=lambda item: (
+                        abs(
+                            item["y_center"] -
+                            birth_label["y_center"]
+                        ),
+                        item["x_center"]
+                    )
+                )
+
+                birth_date = normalize_date(
+                    candidates[0]["text"]
+                )
+
+
+    # --------------------------------------------------------
+    # Dernier recours : date dans la zone personnelle
+    # --------------------------------------------------------
+
+    if birth_date is None:
+
+        for item in items:
+
+            date = normalize_date(
+                item["text"]
+            )
+
+            if not date:
+                continue
+
+            if 450 <= item["y_center"] <= 1000:
+
+                birth_date = date
+                break
+
+
+    # ========================================================
+    # OPTION
+    # ========================================================
+
+    option = None
+
+    for item in items:
+
+        if item["text"].strip().lower() != "option":
+            continue
+
+        candidates = []
+
+        for other in items:
+
+            if other is item:
+                continue
+
+            # Même ligne
+            if abs(
+                other["y_center"] -
+                item["y_center"]
+            ) > 60:
+
+                continue
+
+            # À droite
+            if other["x_center"] <= item["x_center"]:
+                continue
+
+            # Une option est généralement très courte
+            if len(other["text"].strip()) > 5:
+                continue
+
+            candidates.append(other)
+
+
+        if candidates:
+
+            candidates.sort(
+                key=lambda x: x["x_center"]
+            )
+
+            option = candidates[0]["text"].strip()
+
+        break
+
+
+    # ========================================================
+    # RESULTAT
+    # ========================================================
+
+    return {
+        "name": name,
+        "birth_date": birth_date,
+        "option": option
+    }
