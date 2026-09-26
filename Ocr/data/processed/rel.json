@@ -7,63 +7,57 @@
     },
     "subjects": [
         {
-            "name": "Mathématiques Générales",
-            "score": 85.5,
-            "max_score": 120.0,
-            "coefficient": 6
-        },
-        {
             "name": "Sciences Naturelles",
-            "score": 75.0,
-            "max_score": 120.0,
+            "score": 75,
+            "max_score": 120,
             "coefficient": 6
         },
         {
             "name": "Sciences Physiques",
             "score": 52.5,
-            "max_score": 120.0,
+            "max_score": 120,
             "coefficient": 6
         },
         {
             "name": "Malagasy",
-            "score": 33.0,
-            "max_score": 60.0,
+            "score": 33,
+            "max_score": 60,
             "coefficient": 3
         },
         {
             "name": "Espagnol",
-            "score": 22.0,
-            "max_score": 40.0,
+            "score": 22,
+            "max_score": 40,
             "coefficient": 2
         },
         {
             "name": "Français",
             "score": 31.5,
-            "max_score": 40.0,
+            "max_score": 40,
             "coefficient": 2
         },
         {
             "name": "Histoire-Géographie",
-            "score": 31.0,
-            "max_score": 40.0,
+            "score": 31,
+            "max_score": 40,
             "coefficient": 2
         },
         {
             "name": "Philosophie",
-            "score": 28.0,
-            "max_score": 40.0,
+            "score": 28,
+            "max_score": 40,
             "coefficient": 2
         },
         {
             "name": "Education Physique et Sportive",
-            "score": 22.0,
-            "max_score": 40.0,
+            "score": 22,
+            "max_score": 40,
             "coefficient": 2
         },
         {
             "name": "Sciences Economiques et Sociales",
-            "score": 11.0,
-            "max_score": 20.0,
+            "score": 11,
+            "max_score": 20,
             "coefficient": 1
         }
     ],
