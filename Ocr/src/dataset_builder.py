@@ -8,68 +8,42 @@ import os
 # ============================================================
 
 PROCESSED_DIR = "../data/processed"
-OUTPUT_FILE = "../data/dataset.csv"
+
+DATASET_FILE = "../data/dataset.csv"
+REVIEW_FILE = "../data/dataset_review.csv"
 
 
 # ============================================================
-# ORDRE DES MATIÈRES
+# COLONNES DE BASE
 # ============================================================
 
-SUBJECTS = [
-    "Mathématiques Générales",
-    "Sciences Naturelles",
-    "Sciences Physiques",
-    "Malagasy",
-    "Espagnol",
-    "Français",
-    "Histoire-Géographie",
-    "Philosophie",
-    "Education Physique et Sportive",
-    "Sciences Economiques et Sociales"
-]
-
-
-# ============================================================
-# NOMS DES COLONNES
-# ============================================================
-
-columns = [
+BASE_COLUMNS = [
+    "student_id",
     "student_name",
     "birth_date",
-    "option"
+    "option",
+    "education_type"
 ]
 
 
-for subject in SUBJECTS:
-
-    columns.append(
-        subject + "_score"
-    )
-
-    columns.append(
-        subject + "_max_score"
-    )
-
-    columns.append(
-        subject + "_coefficient"
-    )
-
-
-columns.extend([
+SUMMARY_COLUMNS = [
     "total",
     "max_total",
     "coefficient_total",
     "average",
     "mention",
     "decision"
-])
+]
 
 
 # ============================================================
 # LIRE LES JSON
 # ============================================================
 
-rows = []
+valid_rows = []
+review_rows = []
+
+all_subjects = set()
 
 
 files = [
@@ -81,6 +55,10 @@ files = [
 
 print(f"{len(files)} fichier(s) JSON trouvé(s).")
 
+
+# ============================================================
+# TRAITEMENT DES JSON
+# ============================================================
 
 for filename in files:
 
@@ -101,7 +79,7 @@ for filename in files:
 
 
         # ====================================================
-        # INFORMATIONS ÉTUDIANT
+        # DONNÉES
         # ====================================================
 
         student = data.get(
@@ -109,22 +87,76 @@ for filename in files:
             {}
         )
 
+        subjects = data.get(
+            "subjects",
+            []
+        )
+
         summary = data.get(
             "summary",
             {}
         )
 
-        subjects = data.get(
-            "subjects",
-            []   
+        data_quality = data.get(
+            "data_quality",
+            {}
         )
 
 
         # ====================================================
-        # LIGNE CSV
+        # QUALITÉ
+        # ====================================================
+
+        quality_status = data_quality.get(
+            "status",
+            "unknown"
+        )
+
+
+        # ====================================================
+        # TYPE DE FORMATION
+        # ====================================================
+
+        education_type = data.get(
+            "education_type"
+        )
+
+        if not education_type:
+
+            option = student.get(
+                "option"
+            )
+
+            technical_options = {
+                "TMEL",
+                "TME",
+                "F3",
+                "G1",
+                "G2",
+                "G3"
+            }
+
+            if (
+                option
+                and option.upper()
+                in technical_options
+            ):
+
+                education_type = "technical"
+
+            else:
+
+                education_type = "general"
+
+
+        # ====================================================
+        # LIGNE ÉTUDIANT
         # ====================================================
 
         row = {
+
+            "student_id":
+                data.get("student_id"),
 
             "student_name":
                 student.get("name"),
@@ -134,6 +166,9 @@ for filename in files:
 
             "option":
                 student.get("option"),
+
+            "education_type":
+                education_type,
 
             "total":
                 summary.get("total"),
@@ -159,52 +194,80 @@ for filename in files:
         # MATIÈRES
         # ====================================================
 
-        for subject_name in SUBJECTS:
-
-            row[
-                subject_name + "_score"
-            ] = None
-
-            row[
-                subject_name + "_max_score"
-            ] = None
-
-            row[
-                subject_name + "_coefficient"
-            ] = None
-
-
-        # ====================================================
-        # REMPLIR LES NOTES
-        # ====================================================
-
         for subject in subjects:
 
             name = subject.get(
-                "name",
-                ""
-            ).strip()
+                "name"
+            )
 
-            if name in SUBJECTS:
+            if not name:
+                continue
 
-                row[
-                    name + "_score"
-                ] = subject.get("score")
-
-                row[
-                    name + "_max_score"
-                ] = subject.get("max_score")
-
-                row[
-                    name + "_coefficient"
-                ] = subject.get("coefficient")
+            name = name.strip()
 
 
-        rows.append(row)
+            # Ajouter la matière à la liste globale
 
-        print(
-            f"✓ {filename}"
-        )
+            all_subjects.add(
+                name
+            )
+
+
+            # Score
+
+            row[
+                name + "_score"
+            ] = subject.get(
+                "score"
+            )
+
+
+            # Maximum
+
+            row[
+                name + "_max_score"
+            ] = subject.get(
+                "max_score"
+            )
+
+
+            # Score normalisé
+
+            row[
+                name + "_score_normalized"
+            ] = subject.get(
+                "score_normalized"
+            )
+
+
+            # Coefficient
+
+            row[
+                name + "_coefficient"
+            ] = subject.get(
+                "coefficient"
+            )
+
+
+        # ====================================================
+        # AJOUTER AUX LISTES
+        # ====================================================
+
+        if quality_status == "valid":
+
+            valid_rows.append(row)
+
+            print(
+                f"✓ VALID : {filename}"
+            )
+
+        else:
+
+            review_rows.append(row)
+
+            print(
+                f"⚠ REVIEW : {filename}"
+            )
 
 
     except Exception as error:
@@ -215,11 +278,91 @@ for filename in files:
 
 
 # ============================================================
-# CRÉER LE DATASET
+# CONSTRUIRE LES COLONNES
+# ============================================================
+
+columns = []
+
+columns.extend(
+    BASE_COLUMNS
+)
+
+
+# ============================================================
+# COLONNES DES MATIÈRES
+# ============================================================
+
+for subject in sorted(
+    all_subjects,
+    key=lambda x: x.lower()
+):
+
+    columns.append(
+        subject + "_score"
+    )
+
+    columns.append(
+        subject + "_max_score"
+    )
+
+    columns.append(
+        subject + "_score_normalized"
+    )
+
+    columns.append(
+        subject + "_coefficient"
+    )
+
+
+# ============================================================
+# COLONNES RÉSUMÉ
+# ============================================================
+
+columns.extend(
+    SUMMARY_COLUMNS
+)
+
+
+# ============================================================
+# NORMALISER LES LIGNES
+# ============================================================
+
+def normalize_rows(rows):
+
+    result = []
+
+    for row in rows:
+
+        final_row = {}
+
+        for column in columns:
+
+            final_row[column] = row.get(
+                column
+            )
+
+        result.append(
+            final_row
+        )
+
+    return result
+
+
+valid_rows = normalize_rows(
+    valid_rows
+)
+
+review_rows = normalize_rows(
+    review_rows
+)
+
+
+# ============================================================
+# ÉCRIRE DATASET PRINCIPAL
 # ============================================================
 
 with open(
-    OUTPUT_FILE,
+    DATASET_FILE,
     "w",
     encoding="utf-8",
     newline=""
@@ -232,7 +375,32 @@ with open(
 
     writer.writeheader()
 
-    writer.writerows(rows)
+    writer.writerows(
+        valid_rows
+    )
+
+
+# ============================================================
+# ÉCRIRE DATASET REVIEW
+# ============================================================
+
+with open(
+    REVIEW_FILE,
+    "w",
+    encoding="utf-8",
+    newline=""
+) as file:
+
+    writer = csv.DictWriter(
+        file,
+        fieldnames=columns
+    )
+
+    writer.writeheader()
+
+    writer.writerows(
+        review_rows
+    )
 
 
 # ============================================================
@@ -241,13 +409,25 @@ with open(
 
 print()
 print("=" * 70)
-print("DATASET CRÉÉ")
+print("DATASET TERMINÉ")
 print("=" * 70)
 
 print(
-    f"Nombre d'étudiants : {len(rows)}"
+    f"Étudiants valides  : {len(valid_rows)}"
 )
 
 print(
-    f"Fichier : {OUTPUT_FILE}"
+    f"À vérifier         : {len(review_rows)}"
+)
+
+print(
+    f"Matières détectées : {len(all_subjects)}"
+)
+
+print(
+    f"Dataset principal  : {DATASET_FILE}"
+)
+
+print(
+    f"Dataset review     : {REVIEW_FILE}"
 )
