@@ -92,3 +92,6 @@ pip-delete-this-directory.txt
 *.temp
 *.bak
 *.cache
+.codegraph
+.claude
+.gemini
