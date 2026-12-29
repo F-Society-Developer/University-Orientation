@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import StrEnum
 
 from sqlalchemy import Enum as SQLEnum
 
@@ -9,12 +9,12 @@ def enum_values(enum_class):
     return [item.value for item in enum_class]
 
 
-class UserRole(str, Enum):
+class UserRole(StrEnum):
     USER = "user"
     ADMIN = "admin"
 
 
-class ModelStatus(str, Enum):
+class ModelStatus(StrEnum):
     CANDIDATE = "candidate"
     VALIDATED = "validated"
     PRODUCTION = "production"
@@ -22,24 +22,24 @@ class ModelStatus(str, Enum):
     ARCHIVED = "archived"
 
 
-class TrainingType(str, Enum):
+class TrainingType(StrEnum):
     INITIAL = "initial"
     MANUAL_RETRAINING = "manual_retraining"
     DRIFT_RETRAINING = "drift_retraining"
 
 
-class Environment(str, Enum):
+class Environment(StrEnum):
     DEVELOPMENT = "development"
     STAGING = "staging"
     PRODUCTION = "production"
 
 
-class PredictionStatus(str, Enum):
+class PredictionStatus(StrEnum):
     SUCCESS = "success"
     FAILED = "failed"
 
 
-class PredictionSource(str, Enum):
+class PredictionSource(StrEnum):
     WEB = "web"
     API = "api"
     BATCH = "batch"
