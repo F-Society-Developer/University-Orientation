@@ -10,8 +10,7 @@ def enum_values(enum_class):
 
 
 class UserRole(str, Enum):
-    STUDENT = "student"
-    MASTER = "Master"
+    USER = "user"
     ADMIN = "admin"
 
 

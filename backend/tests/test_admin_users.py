@@ -40,7 +40,7 @@ def test_admin_cannot_lock_themselves_out(client, db_session):
     path = f"/admin/users/{admin.id}"
     auth = headers(admin)
 
-    for change in ({"role": "student"}, {"is_active": False}):
+    for change in ({"role": "user"}, {"is_active": False}):
         assert client.patch(path, json=change, headers=auth).status_code == 409
     assert client.delete(path, headers=auth).status_code == 409
     renamed = client.patch(path, json={"first_name": "Ada"}, headers=auth)

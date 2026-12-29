@@ -31,7 +31,7 @@ from app.services.otp_service import (
 from app.services.token_service import create_access_token
 
 
-def make_user(db, email, role=UserRole.STUDENT, verified=True):
+def make_user(db, email, role=UserRole.USER, verified=True):
     user = User(
         email=email,
         password_hash="$argon2id$test-placeholder",
@@ -72,7 +72,7 @@ def test_register_and_login_audit_and_public_role(client, db_session, monkeypatc
     created = db_session.scalar(
         select(User).where(User.email == "new.user@example.com")
     )
-    assert created.role == UserRole.STUDENT
+    assert created.role == UserRole.USER
     assert len(delivered) == 1
     assert db_session.scalar(
         select(AuditEvent).where(AuditEvent.event_type == "USER_CREATED")

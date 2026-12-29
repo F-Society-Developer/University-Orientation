@@ -34,7 +34,7 @@ def test_admin_stats_requires_admin():
 def test_admin_stats_checks_role():
     client = TestClient(app)
     app.dependency_overrides[get_current_user] = lambda: type(
-        "Student", (), {"role": UserRole.STUDENT, "is_active": True}
+        "Student", (), {"role": UserRole.USER, "is_active": True}
     )()
     try:
         response = client.get("/admin/stats")
