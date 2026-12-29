@@ -5,8 +5,8 @@ export default function Tire({ className = "w-6" }: { className?: string }) {
   return (
     <svg viewBox="0 0 100 100" aria-hidden className={`tire ${className}`}>
       {/* crampons, gomme, liseré */}
-      <circle cx="50" cy="50" r="46" fill="none" stroke="#17181c" strokeWidth="8" strokeDasharray="8.04 4" />
-      <circle cx="50" cy="50" r="45" fill="#17181c" />
+      <circle cx="50" cy="50" r="46" fill="none" stroke="var(--rubber)" strokeWidth="8" strokeDasharray="8.04 4" />
+      <circle cx="50" cy="50" r="45" fill="var(--rubber)" />
       <circle cx="50" cy="50" r="37" fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="42 16.1" />
       {/* jante */}
       <circle cx="50" cy="50" r="30" fill="#3a3c43" stroke="#d5d7dc" strokeWidth="4" />
