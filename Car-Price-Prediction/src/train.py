@@ -1,9 +1,13 @@
 """Compare plusieurs modèles, garde le meilleur et l'évalue sur le jeu de test."""
 import json
+import os
 import pickle
 
 import joblib
+import mlflow
+import mlflow.sklearn
 import numpy as np
+from environment import load_local_env
 from prepare import CATEGORICAL, FEATURES, NUMERIC, ROOT, TARGET, load_clean
 from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
 from sklearn.dummy import DummyRegressor
@@ -39,6 +43,7 @@ MODELS = {
 
 
 def main():
+    load_local_env(ROOT / ".env")
     df = load_clean()
     X, y = df[FEATURES], df[TARGET]
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=SEED)
@@ -53,8 +58,10 @@ def main():
     best = min(cv_mae, key=cv_mae.get)
 
     results = []
+    fitted_models = {}
     for name, model in MODELS.items():
         pred = model.fit(X_train, y_train).predict(X_test)
+        fitted_models[name] = model
         results.append({
             "modele": name,
             "mae_validation": round(cv_mae[name]),
@@ -70,12 +77,56 @@ def main():
                              key=lambda kv: -kv[1]))
     print("Meilleur :", best, "\nImportance :", importance)
 
-    joblib.dump(MODELS[best], ROOT / "models" / "model.joblib", compress=3)
+    model_path = ROOT / "models" / "model.joblib"
+    metrics_path = ROOT / "models" / "metrics.json"
+    joblib.dump(fitted_models[best], model_path, compress=3)
     with open(ROOT / "models" / "model.pkl", "wb") as file:
         pickle.dump(MODELS[best], file)
-    (ROOT / "models" / "metrics.json").write_text(json.dumps({
+    metrics = {
         "meilleur": best, "nb_annonces": len(df), "resultats": results, "importance": importance,
-    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    }
+    metrics_path.write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # An MLflow run compares the candidates and stores the selected sklearn pipeline.
+    tracking_uri = os.getenv("MLFLOW_TRACKING_URI", (ROOT / "mlruns").resolve().as_uri())
+    mlflow.set_tracking_uri(tracking_uri)
+    mlflow.set_experiment(os.getenv("MLFLOW_EXPERIMENT_NAME", "car-price-prediction"))
+    with mlflow.start_run(run_name="car-price-model-selection") as run:
+        mlflow.log_params({
+            "seed": SEED,
+            "train_size": len(X_train),
+            "test_size": len(X_test),
+            "cv_folds": 5,
+            "best_model": best,
+            "selected_n_estimators": 300 if best == "Random Forest" else "not_applicable",
+            "selected_min_samples_leaf": 2 if best == "Random Forest" else "not_applicable",
+            "selected_max_features": 0.4 if best == "Random Forest" else "not_applicable",
+        })
+        metric_prefixes = {
+            "Référence (prix médian)": "baseline",
+            "Régression linéaire (Ridge)": "ridge",
+            "Random Forest": "random_forest",
+        }
+        for result in results:
+            key = metric_prefixes[result["modele"]]
+            for metric_name in ("mae_validation", "mae_test", "r2_test", "erreur_mediane_pct"):
+                mlflow.log_metric(f"{key}_{metric_name}", result[metric_name])
+        mlflow.log_metric("dataset_rows", len(df))
+        mlflow.log_artifact(str(metrics_path))
+        mlflow.log_artifact(str(model_path))
+        example = X_train.head(5)
+        signature = mlflow.models.infer_signature(
+            example,
+            fitted_models[best].predict(example),
+        )
+        mlflow.sklearn.log_model(
+            fitted_models[best],
+            artifact_path="selected_model",
+            signature=signature,
+            input_example=example,
+        )
+        mlflow.set_tag("selected_model", best)
+        print(f"MLflow run : {run.info.run_id} ({tracking_uri})")
 
 
 if __name__ == "__main__":
