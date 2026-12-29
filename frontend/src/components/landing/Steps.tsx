@@ -11,14 +11,14 @@ export default function Steps() {
   return (
     <section id="etapes" className="band bg-flame py-16 md:py-24">
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <h2 className="title max-w-[18ch]">Une estimation complète en trois étapes</h2>
+        <h2 data-reveal="wipe" className="title max-w-[18ch]">Une estimation complète en trois étapes</h2>
         <Link href={REGISTER_PATH} className="btn btn-dark btn-lg">
           Estimer ma voiture
         </Link>
       </div>
       <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
         {STEPS.map(([title, text]) => (
-          <li key={title} className="border-t-4 border-asphalt pt-4">
+          <li key={title} data-reveal="rise" className="border-t-4 border-asphalt pt-4">
             <h3 className="font-display text-2xl font-bold">{title}</h3>
             <p className="mt-2">{text}</p>
           </li>
