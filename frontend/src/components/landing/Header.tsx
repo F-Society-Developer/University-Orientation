@@ -15,7 +15,7 @@ export default function Header() {
       <Link href="/" className="mr-auto font-display text-xl leading-tight font-bold max-sm:whitespace-normal sm:text-2xl">
         {SITE_NAME}
       </Link>
-      <nav aria-label="Sections" className="hidden gap-7 font-medium lg:flex">
+      <nav aria-label="Sections" className="hidden gap-4 font-medium lg:flex xl:gap-7">
         {LINKS.map(([href, label]) => (
           <a key={href} href={href} className="nav-link">
             {label}
