@@ -4,6 +4,7 @@ from fastapi import (
     HTTPException,
     status,
 )
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import (
@@ -250,11 +251,31 @@ def login(
     data: LoginRequest,
     db: Session = Depends(get_db),
 ):
+    return _issue_token(db, str(data.email), data.password)
+
+
+@router.post(
+    "/token",
+    response_model=TokenResponse,
+)
+def token(
+    form: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db),
+):
+    # OAuth2 password flow (Swagger "Authorize"): username is the e-mail.
+    return _issue_token(db, form.username, form.password)
+
+
+def _issue_token(
+    db: Session,
+    email: str,
+    password: str,
+) -> dict[str, str]:
     try:
         user = authenticate_user(
             db,
-            str(data.email),
-            data.password,
+            email,
+            password,
         )
 
     except InvalidCredentialsError:
