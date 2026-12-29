@@ -35,6 +35,17 @@ class Environment(str, Enum):
     PRODUCTION = "production"
 
 
+class PredictionStatus(str, Enum):
+    SUCCESS = "success"
+    FAILED = "failed"
+
+
+class PredictionSource(str, Enum):
+    WEB = "web"
+    API = "api"
+    BATCH = "batch"
+
+
 class RecommendationStatus(str, Enum):
     PENDING = "pending"
     SUCCESS = "success"
@@ -85,6 +96,20 @@ recommendation_status_enum = SQLEnum(
 recommendation_source_enum = SQLEnum(
     RecommendationSource,
     name="recommendation_source_enum",
+    metadata=Base.metadata,
+    values_callable=enum_values,
+)
+
+prediction_status_enum = SQLEnum(
+    PredictionStatus,
+    name="prediction_status_enum",
+    metadata=Base.metadata,
+    values_callable=enum_values,
+)
+
+prediction_source_enum = SQLEnum(
+    PredictionSource,
+    name="prediction_source_enum",
     metadata=Base.metadata,
     values_callable=enum_values,
 )

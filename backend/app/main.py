@@ -17,6 +17,7 @@ from app.api.routes.auth import router as auth_router
 from app.api.routes.catalog import router as catalog_router
 from app.api.routes.fields import router as fields_router
 from app.api.routes.model_info import router as model_info_router
+from app.api.routes.predictions import router as predictions_router
 from app.api.routes.profiles import router as profiles_router
 from app.api.routes.recommendations import (
     router as recommendations_router,
@@ -62,6 +63,7 @@ app.include_router(auth_router)
 app.include_router(profiles_router)
 app.include_router(fields_router)
 app.include_router(catalog_router)
+app.include_router(predictions_router)
 app.include_router(admin_users_router)
 app.include_router(admin_models_router)
 app.include_router(recommendations_router)
