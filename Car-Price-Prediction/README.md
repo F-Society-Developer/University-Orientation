@@ -11,6 +11,32 @@ python3 -m venv .venv
 .venv/bin/python -m streamlit run app.py
 ```
 
+## Suivi MLflow et publication Hugging Face
+
+`src/train.py` compare les trois candidats, enregistre leurs métriques, puis
+stocke le pipeline sélectionné dans MLflow. Par défaut, les runs locaux sont
+dans `mlruns/` (ignoré par Git). Pour consulter l'interface :
+
+```bash
+.venv/bin/python -m mlflow ui --backend-store-uri ./mlruns
+```
+
+Le tracking peut pointer vers un serveur MLflow avec `MLFLOW_TRACKING_URI`.
+`MLFLOW_EXPERIMENT_NAME` permet de choisir l'expérience.
+
+Pour publier le pipeline existant, copier `.env.example` vers `.env`, remplir
+`HF_REPO_ID` et `HF_TOKEN` avec un token Hugging Face ayant le droit d'écriture
+(ne pas le committer). La publication est privée par
+défaut; `HF_PRIVATE=false` rend le dépôt public. Depuis la racine de ce projet :
+
+```bash
+.venv/bin/python src/publish_hf.py
+```
+
+Le script publie `model.joblib`, `metrics.json` et la Model Card, puis
+télécharge le commit publié et vérifie que le modèle peut être rechargé.
+Chaque publication crée un commit consultable dans l'historique du dépôt Hub.
+
 ## Notebooks
 
 - `notebooks/01_prepare.ipynb` : nettoyage, graphiques, corrélations, probabilités et tests statistiques
