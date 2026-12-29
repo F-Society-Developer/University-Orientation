@@ -12,12 +12,26 @@ npm run dev        # http://localhost:3000
 ```
 
 Le formulaire `/estimer` appelle le backend, attendu sur `http://127.0.0.1:8000`.
-Pour une autre adresse, définir `API_URL` dans `.env.local`. Sans connexion, les
-estimations demandent `AUTH_DISABLED=true` dans `backend/.env` (test local uniquement).
+Réglages dans `frontend/.env.local` (jamais dans git) :
+
+```
+API_URL=http://127.0.0.1:8000
+GUEST_EMAIL=visiteur@example.com
+GUEST_PASSWORD=...
+```
+
+`GUEST_*` est le compte partagé utilisé par « Essayer sans compte ». C'est un compte
+ordinaire (rôle `user`), à créer une fois avec un compte admin du backend :
+`POST /admin/users`, puis `POST /admin/users/{id}/verify-email`. Laisser
+`AUTH_DISABLED=false` dans `backend/.env` : avec `true`, tout le monde est admin.
+
+L'inscription envoie un code par e-mail : elle demande de vrais réglages `SMTP_*`
+dans `backend/.env`.
 
 - `src/app/page.tsx` : landing
 - `src/app/estimer/`, `src/components/estimate/` : formulaire d'estimation
-- `src/app/api/` : relais vers le backend, limité au catalogue et aux estimations
+- `src/app/connexion/`, `src/app/inscription/`, `src/components/account/` : comptes
+- `src/app/api/` : relais vers le backend (catalogue, estimations, comptes) et cookie de session
 - `src/lib/api.ts` : appels au backend
 - `src/components/landing/` : sections du landing
 - `src/lib/site.ts` : nom du site et liens
