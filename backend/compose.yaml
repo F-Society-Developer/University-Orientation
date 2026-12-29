@@ -13,13 +13,6 @@ services:
       - ../Car-Price-Prediction:/car-model:ro
     environment:
       - CAR_PROJECT_DIR=/car-model
-<<<<<<< HEAD
-      - DATABASE_URL=postgresql+psycopg://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/car_price
-    depends_on:
-      db:
-        condition: service_healthy
-=======
->>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
 
   db:
     image: postgres:17
