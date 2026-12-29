@@ -1,21 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { bend } from "@/components/landing/Road";
 import TopCar from "@/components/landing/TopCar";
+import { clamp, pointAt, ROAD_MARGIN, smooth } from "@/lib/road";
 import type { Pair, RoadPoint, SceneSize } from "@/types/components";
 
 const DURATION = 9000;
-const RAIL_LEFT = 6; // même marge que .road-rail
 const SAMPLES = 60;
 
 // Arbres : position en part de la scène, rayon en px. Aucun sous la route, où sont les liens.
 const TREES: [number, number, number][] = [
   [0.36, 0.41, 20], [0.395, 0.445, 13], [0.88, 0.54, 26], [0.925, 0.59, 17], [0.045, 0.72, 20],
 ];
-
-const clamp = (v: number) => Math.min(1, Math.max(0, v));
-const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
 
 /** Échantillonne des courbes de Bézier enchaînées : position, normale, distance parcourue. */
 function sample(start: Pair, curves: [Pair, Pair, Pair][]): RoadPoint[] {
@@ -44,15 +40,6 @@ function sample(start: Pair, curves: [Pair, Pair, Pair][]): RoadPoint[] {
   return points;
 }
 
-function pointAt(points: RoadPoint[], d: number): RoadPoint {
-  const i = Math.max(1, points.findIndex((p) => p.d >= d));
-  const a = points[i - 1];
-  const b = points[i];
-  const t = clamp((d - a.d) / (b.d - a.d || 1));
-  const mix = (m: number, n: number) => m + (n - m) * t;
-  return { x: mix(a.x, b.x), y: mix(a.y, b.y), nx: mix(a.nx, b.nx), ny: mix(a.ny, b.ny), d };
-}
-
 const pair = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 
 /** `gap` : place laissée libre entre le titre et les liens (sur téléphone, la route s'y loge). */
@@ -64,15 +51,12 @@ function layout({ width, height, gap }: SceneSize) {
   const inGap = (share: number) => (gap.top + share * gap.height) / height;
   const [mid, up, down] = wide ? [0.56, 0.37, 0.77] : [inGap(0.5), inGap(0.16), inGap(0.84)];
 
-  // Sur grand écran, la route prolonge exactement celle de la timeline.
-  const rail = bend(1, height);
-  const x = RAIL_LEFT + rail.x;
-  const lean = -Math.tan((rail.tilt * Math.PI) / 180);
+  // Sur grand écran, la route prolonge exactement celle des sections.
   const fork: Pair = [w(wide ? 0.46 : 0.34), h(mid)];
-  const start: Pair = wide ? [x - lean * 40, -40] : [-40, h(mid)];
+  const start: Pair = wide ? [ROAD_MARGIN, -40] : [-40, h(mid)];
   const trunk: [Pair, Pair, Pair][] = wide
     ? [
-        [[x + lean * h(0.35), h(0.35)], [w(0.06), h(mid)], [w(0.23), h(mid)]],
+        [[ROAD_MARGIN, h(0.35)], [w(0.06), h(mid)], [w(0.23), h(mid)]],
         [[w(0.3), h(mid)], [w(0.38), h(mid)], fork],
       ]
     : [[[w(0.08), h(mid)], [w(0.2), h(mid)], fork]];
