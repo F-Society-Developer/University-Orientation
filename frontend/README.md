@@ -2,10 +2,11 @@
 
 Site de l'estimation du prix d'une voiture d'occasion (Next.js, Tailwind CSS).
 
-Node 20.9 ou plus récent est nécessaire :
+Utiliser Node 24.20.0, indiqué dans `.nvmrc`. Avec Node 22.16.0, `npm run dev` échoue
+(« Cannot find module 'next/dist/...' »).
 
 ```bash
-nvm use 22
+nvm install        # lit .nvmrc
 npm ci
 npm run dev        # http://localhost:3000
 ```
