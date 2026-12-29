@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import type { useEstimateForm } from "@/hooks/useEstimateForm";
 import type { Estimate } from "@/types/api";
 
@@ -74,6 +74,14 @@ export type EstimateValues = {
 };
 
 export type EstimateFormState = ReturnType<typeof useEstimateForm>;
+
+// Pages légales
+
+export type LegalPageProps = {
+  title: string;
+  intro: string;
+  sections: { heading: string; content: ReactNode }[];
+};
 
 // Compte
 
