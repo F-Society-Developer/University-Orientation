@@ -198,7 +198,7 @@ body {
   /* Liens du menu : trait orange qui se dessine au survol */
   .nav-link {
     padding-block: 0.5rem;
-    background: linear-gradient(var(--color-flame), var(--color-flame)) no-repeat left
+    background: linear-gradient(var(--line, var(--color-flame)), var(--line, var(--color-flame))) no-repeat left
       calc(100% - 4px) / 0 3px;
     transition: background-size 0.25s;
   }
@@ -444,7 +444,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: max(100svh, 640px);
+  min-height: max(100svh, 700px);
   overflow: hidden;
   background: linear-gradient(100deg, var(--color-flame), #ff9a3d);
 }
@@ -453,6 +453,16 @@ body {
   .farewell.band {
     padding-left: max(116px, calc((100vw - 1200px) / 2));
   }
+}
+
+/* Place de la route entre le titre et les liens ; les liens se soulignent en noir sur l'orange */
+.farewell-gap {
+  flex: 1;
+  min-height: 300px;
+}
+
+.farewell .nav-link {
+  --line: var(--color-asphalt);
 }
 
 .farewell-scene {
