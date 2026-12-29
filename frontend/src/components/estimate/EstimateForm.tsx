@@ -86,7 +86,7 @@ export default function EstimateForm() {
 
           <div role="alert">
             {error && (
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-l-8 border-flame bg-asphalt px-5 py-4 text-white">
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-l-8 border-flame bg-panel px-5 py-4 text-white">
                 <p>{error.message}</p>
                 {form.retry && (
                   <button type="button" className="btn btn-light cursor-pointer" onClick={form.retry}>
