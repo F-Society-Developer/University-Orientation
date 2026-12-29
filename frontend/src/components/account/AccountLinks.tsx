@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getAccount, logout, type Account } from "@/lib/api";
-import { ESTIMATE_PATH, LOGIN_PATH, REGISTER_PATH } from "@/lib/site";
+import { ESTIMATE_PATH, HISTORY_PATH, LOGIN_PATH, REGISTER_PATH } from "@/lib/site";
+
+/** Ferme la session et recharge le site : rien du compte ne reste à l'écran. */
+export function leave() {
+  // Rechargement complet voulu : useRouter garderait la page et son contenu en mémoire.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  logout().then(() => window.location.assign("/"), () => {});
+}
 
 /** Boutons du menu : connexion et inscription, ou le compte ouvert. */
 export default function AccountLinks() {
@@ -23,17 +30,20 @@ export default function AccountLinks() {
   if (account) {
     return (
       <>
-        <span className="max-w-[16ch] truncate font-medium max-md:hidden" title={account.email}>
+        <span className="max-w-[12ch] truncate font-medium max-xl:hidden" title={account.email}>
           {account.first_name || account.email}
         </span>
+        <Link href={HISTORY_PATH} className="nav-link font-medium">
+          Historique
+        </Link>
         <button
           type="button"
-          className="btn btn-ghost cursor-pointer"
-          onClick={() => logout().then(() => setAccount(null), () => {})}
+          className="btn btn-ghost cursor-pointer max-sm:hidden"
+          onClick={leave}
         >
           Se déconnecter
         </button>
-        <Link href={ESTIMATE_PATH} className="btn btn-primary max-sm:hidden">
+        <Link href={ESTIMATE_PATH} className="btn btn-primary">
           Estimer
         </Link>
       </>
