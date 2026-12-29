@@ -21,13 +21,13 @@ export default function Demo() {
 
   return (
     <section id="essai" className="band bg-white py-16 md:py-24">
-      <h2 className="title text-center">Prenez le volant de l&apos;estimation</h2>
-      <p className="mx-auto mt-4 max-w-[52ch] text-center text-lg">
+      <h2 data-reveal="wipe" className="title text-center">Prenez le volant de l&apos;estimation</h2>
+      <p data-reveal="rise" className="mx-auto mt-4 max-w-[52ch] text-center text-lg">
         Choisissez un modèle, puis tournez les aiguilles ou tapez une valeur dans
         les compteurs : le prix change au tableau de bord.
       </p>
 
-      <fieldset className="mt-8">
+      <fieldset data-reveal="rise" className="mt-8">
         <legend className="sr-only">Modèle</legend>
         <div className="flex flex-wrap justify-center gap-4">
           {data.cars.map((item, i) => (
@@ -45,7 +45,7 @@ export default function Demo() {
         </div>
       </fieldset>
 
-      <div className="mt-10 grid items-center gap-x-6 gap-y-10 rounded-[36px] bg-asphalt px-5 py-10 text-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,1fr)] lg:rounded-[140px_140px_48px_48px] lg:px-12 lg:py-12">
+      <div data-reveal="rise" className="mt-10 grid items-center gap-x-6 gap-y-10 rounded-[36px] bg-asphalt px-5 py-10 text-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,1fr)] lg:rounded-[140px_140px_48px_48px] lg:px-12 lg:py-12">
         <div className="lg:order-2">
           <output htmlFor="km year" className="block text-center">
             <span className="block font-display text-2xl font-bold">{car.name}</span>
