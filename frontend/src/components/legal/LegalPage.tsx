@@ -21,9 +21,7 @@ export default function LegalPage({ title, intro, sections }: LegalPageProps) {
           </div>
         </div>
       </main>
-      <footer>
-        <SiteFooter />
-      </footer>
+      <SiteFooter />
     </>
   );
 }
