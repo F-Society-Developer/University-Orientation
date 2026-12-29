@@ -23,7 +23,7 @@ export default function Progress({ steps, current, onSelect }: ProgressProps) {
                 {step}
               </button>
             ) : (
-              <span className={`inline-flex min-h-11 items-center ${i > current ? "text-asphalt/65" : ""}`}>{step}</span>
+              <span className={`inline-flex min-h-11 items-center ${i > current ? "text-ink/65" : ""}`}>{step}</span>
             )}
           </li>
         ))}
