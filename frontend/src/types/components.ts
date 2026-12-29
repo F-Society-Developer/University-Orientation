@@ -2,6 +2,11 @@ import type { ReactNode, Ref } from "react";
 import type { useEstimateForm } from "@/hooks/useEstimateForm";
 import type { Estimate } from "@/types/api";
 
+// Mise en page
+
+/** `compact` : plus petit sur téléphone, et sans le nom sur les plus étroits. */
+export type LogoProps = { className?: string; compact?: boolean };
+
 // Landing
 
 export type GaugeProps = {
@@ -29,6 +34,8 @@ export type TopCarProps = { ref?: Ref<SVGSVGElement>; className?: string; color?
 export type RoadPoint = { x: number; y: number; nx: number; ny: number; d: number };
 
 export type Pair = [number, number];
+
+export type SceneSize = { width: number; height: number; gap: { top: number; height: number } };
 
 // Formulaire d'estimation
 
