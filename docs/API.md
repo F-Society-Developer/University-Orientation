@@ -140,3 +140,13 @@ Predictions only work when the version matching the local model file has status 
 3. `GET /catalog/brands`, then `GET /catalog/brands/{brand}/models`
 4. `POST /predictions`
 5. `POST /predictions/{id}/feedback`
+
+## Model pipeline
+
+From `backend/`, with the database running:
+
+```bash
+python -m app.ml.pipeline
+```
+
+It checks the raw data, cleans it, trains and evaluates the models, and puts the best one in production if it beats the baseline and is not more than 10 % worse than the current one (`--force` skips this check). Logs are written to `backend/logs/pipeline.log`. Restart the API afterwards.
