@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow, Barlow_Condensed, Permanent_Marker } from "next/font/google";
 import { SITE_NAME } from "@/lib/site";
+import Providers from "./providers";
 import "./globals.css";
 
 const barlow = Barlow({
@@ -33,7 +34,9 @@ export default function RootLayout({
       lang="fr"
       className={`${barlow.variable} ${condensed.variable} ${marker.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
