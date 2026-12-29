@@ -1,8 +1,9 @@
 import Image from "next/image";
 import AccountForm from "@/components/account/AccountForm";
 import { SITE_NAME } from "@/lib/site";
+import type { AccountMode } from "@/types/components";
 
-export default function AccountPage({ mode }: { mode: "login" | "register" }) {
+export default function AccountPage({ mode }: { mode: AccountMode }) {
   return (
     <main className="band grid min-h-svh items-center gap-x-14 bg-white py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <AccountForm mode={mode} />

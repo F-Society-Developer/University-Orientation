@@ -30,9 +30,13 @@ dans `backend/.env`.
 
 - `src/app/page.tsx` : landing
 - `src/app/estimer/`, `src/components/estimate/` : formulaire d'estimation
+- `src/app/historique/`, `src/components/history/` : estimations du compte connecté
 - `src/app/connexion/`, `src/app/inscription/`, `src/components/account/` : comptes
+- `src/app/mentions-legales/`, `src/app/confidentialite/`, `src/app/conditions/` : textes légaux ; équipe, contact et hébergeur se complètent dans `src/data/legal.ts`
 - `src/app/api/` : relais vers le backend (catalogue, estimations, comptes) et cookie de session
 - `src/lib/api.ts` : appels au backend
+- `src/hooks/` : requêtes et mutations TanStack Query (`useCatalog`, `useEstimates`, `useAccount`) et logique des formulaires
+- `src/types/` : types des données (`api.ts`) et des composants (`components.ts`)
 - `src/components/landing/` : sections du landing
 - `src/lib/site.ts` : nom du site et liens
 - `src/data/estimates.json` : prix de la démo, calculés à l'avance avec le modèle de `Car-Price-Prediction`. À recalculer si le modèle change.

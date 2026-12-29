@@ -3,26 +3,23 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { bend } from "@/components/landing/Road";
 import TopCar from "@/components/landing/TopCar";
-
-type Point = { x: number; y: number; nx: number; ny: number; d: number };
-type Pair = [number, number];
+import type { Pair, RoadPoint, SceneSize } from "@/types/components";
 
 const DURATION = 9000;
 const RAIL_LEFT = 6; // même marge que .road-rail
 const SAMPLES = 60;
 
-// Arbres : position en part de la scène, rayon en px.
+// Arbres : position en part de la scène, rayon en px. Aucun sous la route, où sont les liens.
 const TREES: [number, number, number][] = [
-  [0.34, 0.47, 20], [0.375, 0.505, 13], [0.9, 0.62, 26], [0.945, 0.67, 17],
-  [0.52, 0.83, 23], [0.555, 0.88, 14], [0.05, 0.74, 20],
+  [0.36, 0.41, 20], [0.395, 0.445, 13], [0.88, 0.54, 26], [0.925, 0.59, 17], [0.045, 0.72, 20],
 ];
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
 
 /** Échantillonne des courbes de Bézier enchaînées : position, normale, distance parcourue. */
-function sample(start: Pair, curves: [Pair, Pair, Pair][]): Point[] {
-  const points: Point[] = [];
+function sample(start: Pair, curves: [Pair, Pair, Pair][]): RoadPoint[] {
+  const points: RoadPoint[] = [];
   let [x0, y0] = start;
   let d = 0;
   for (const [[x1, y1], [x2, y2], [x3, y3]] of curves) {
@@ -47,7 +44,7 @@ function sample(start: Pair, curves: [Pair, Pair, Pair][]): Point[] {
   return points;
 }
 
-function pointAt(points: Point[], d: number): Point {
+function pointAt(points: RoadPoint[], d: number): RoadPoint {
   const i = Math.max(1, points.findIndex((p) => p.d >= d));
   const a = points[i - 1];
   const b = points[i];
@@ -58,12 +55,14 @@ function pointAt(points: Point[], d: number): Point {
 
 const pair = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 
-function layout(width: number, height: number) {
+/** `gap` : place laissée libre entre le titre et les liens (sur téléphone, la route s'y loge). */
+function layout({ width, height, gap }: SceneSize) {
   const wide = width >= 768;
   const w = (v: number) => v * width;
   const h = (v: number) => v * height;
   // Hauteurs : route commune, branche du haut, branche du bas.
-  const [mid, up, down] = wide ? [0.66, 0.43, 0.88] : [0.66, 0.48, 0.84];
+  const inGap = (share: number) => (gap.top + share * gap.height) / height;
+  const [mid, up, down] = wide ? [0.56, 0.37, 0.77] : [inGap(0.5), inGap(0.16), inGap(0.84)];
 
   // Sur grand écran, la route prolonge exactement celle de la timeline.
   const rail = bend(1, height);
@@ -89,7 +88,7 @@ function layout(width: number, height: number) {
   /** Largeur de la route : elle s'élargit, comme si la caméra descendait. */
   const breadth = (d: number) => from + (to - from) * smooth(d / (forkAt * 0.8));
 
-  const ribbon = (points: Point[], part: number) => {
+  const ribbon = (points: RoadPoint[], part: number) => {
     const side = (sign: number) =>
       points.map((p) => {
         const r = (sign * part * breadth(p.d)) / 2;
@@ -97,20 +96,15 @@ function layout(width: number, height: number) {
       });
     return `M${[...side(1), ...side(-1).reverse()].join("L")}Z`;
   };
-  const line = (points: Point[]) => `M${points.map((p) => pair(p.x, p.y)).join("L")}`;
+  const line = (points: RoadPoint[]) => `M${points.map((p) => pair(p.x, p.y)).join("L")}`;
 
   // Les pointillés reprennent une fois les deux branches bien séparées.
   const apart = forkAt + (routes[0].at(-1)!.d - forkAt) * 0.42;
-  const signs = routes.map((points, i) => {
-    const p = points.reduce((a, b) => (Math.abs(b.x - w(0.8)) < Math.abs(a.x - w(0.8)) ? b : a));
-    return { x: p.x, y: p.y + (i ? -1 : 1) * (to / 2 + 30) };
-  });
   return {
     wide,
     routes,
     forkAt,
     breadth,
-    signs,
     layers: [1, 0.91, 0.84].map((part) => routes.map((points) => ribbon(points, part))),
     dashes: [
       line(routes[0].filter((p) => p.d <= forkAt)),
@@ -129,24 +123,31 @@ const COLORS = ["#3a3c43", "#fff", "#3a3c43"];
 /** Deux voitures roulent côte à côte, puis chacune prend sa route. */
 export default function Farewell() {
   const scene = useRef<HTMLDivElement>(null);
+  const gap = useRef<HTMLDivElement>(null);
   const first = useRef<SVGSVGElement>(null);
   const second = useRef<SVGSVGElement>(null);
-  const [size, setSize] = useState({ width: 1366, height: 768 });
-  const map = useMemo(() => layout(size.width, size.height), [size]);
+  const [size, setSize] = useState<SceneSize>({ width: 1366, height: 768, gap: { top: 250, height: 300 } });
+  const map = useMemo(() => layout(size), [size]);
 
   useEffect(() => {
     const box = scene.current;
-    if (!box) return;
+    const free = gap.current;
+    if (!box || !free) return;
     const observer = new ResizeObserver(() =>
-      setSize({ width: box.clientWidth, height: box.clientHeight }),
+      setSize({
+        width: box.clientWidth,
+        height: box.clientHeight,
+        gap: { top: free.offsetTop, height: free.offsetHeight },
+      }),
     );
     observer.observe(box);
+    observer.observe(free);
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    const box = scene.current;
-    if (!box) return;
+    const free = gap.current;
+    if (!free) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const average = (map.stops[0] + map.stops[1]) / 2;
     let frame = 0;
@@ -198,7 +199,7 @@ export default function Farewell() {
       },
       { threshold: [0, 0.7] },
     );
-    observer.observe(box);
+    observer.observe(free);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
@@ -206,34 +207,28 @@ export default function Farewell() {
   }, [map, first, second]);
 
   return (
-    <div ref={scene} className="farewell-scene" aria-hidden>
-      <svg width={size.width} height={size.height} className="absolute inset-0">
-        {map.wide &&
-          TREES.map(([x, y, r]) => (
-            <g key={`${x}-${y}`} transform={`translate(${(x * size.width).toFixed(1)} ${(y * size.height).toFixed(1)})`}>
-              <path d={`M0 ${-r}L${-r * 3} ${r * 0.4}A${r} ${r} 0 0 0 ${-r * 2.4} ${r * 2.2}L${r * 0.6} ${r * 0.8}Z`} fill="#000" opacity=".13" />
-              <circle r={r} fill="#a84300" />
-              <circle cx={r * 0.25} cy={-r * 0.25} r={r * 0.62} fill="#c95200" />
-            </g>
+    <>
+      <div ref={scene} className="farewell-scene" aria-hidden>
+        <svg width={size.width} height={size.height} className="absolute inset-0">
+          {map.wide &&
+            TREES.map(([x, y, r]) => (
+              <g key={`${x}-${y}`} transform={`translate(${(x * size.width).toFixed(1)} ${(y * size.height).toFixed(1)})`}>
+                <path d={`M0 ${-r}L${-r * 3} ${r * 0.4}A${r} ${r} 0 0 0 ${-r * 2.4} ${r * 2.2}L${r * 0.6} ${r * 0.8}Z`} fill="#000" opacity=".13" />
+                <circle r={r} fill="#a84300" />
+                <circle cx={r * 0.25} cy={-r * 0.25} r={r * 0.62} fill="#c95200" />
+              </g>
+            ))}
+          {map.layers.map((layer, i) =>
+            layer.map((d, k) => <path key={`${i}-${k}`} d={d} fill={COLORS[i]} />),
+          )}
+          {map.dashes.map((d, i) => (
+            <path key={i} d={d} fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="20 18" />
           ))}
-        {map.layers.map((layer, i) =>
-          layer.map((d, k) => <path key={`${i}-${k}`} d={d} fill={COLORS[i]} />),
-        )}
-        {map.dashes.map((d, i) => (
-          <path key={i} d={d} fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="20 18" />
-        ))}
-      </svg>
-      {["Vendre", "Acheter"].map((label, i) => (
-        <span
-          key={label}
-          className="farewell-sign"
-          style={{ left: `${map.signs[i].x.toFixed(1)}px`, top: `${map.signs[i].y.toFixed(1)}px` }}
-        >
-          {label}
-        </span>
-      ))}
-      <TopCar ref={first} className="farewell-car" color="#fff" />
-      <TopCar ref={second} className="farewell-car" />
-    </div>
+        </svg>
+        <TopCar ref={first} className="farewell-car" color="#fff" />
+        <TopCar ref={second} className="farewell-car" />
+      </div>
+      <div ref={gap} className="farewell-gap" aria-hidden />
+    </>
   );
 }

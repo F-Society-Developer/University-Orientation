@@ -2,28 +2,10 @@
 
 import { useState, type PointerEvent } from "react";
 import Odometer from "@/components/landing/Odometer";
+import type { GaugeProps } from "@/types/components";
 
 const START = -135; // angle du minimum, 0 = vers le haut
 const SWEEP = 270;
-
-type Props = {
-  id: string;
-  label: string;
-  unit: string;
-  /** Graduation complète du cadran. */
-  scale: { min: number; max: number; major: number; minor: number };
-  /** Valeurs réellement disponibles. */
-  min: number;
-  max: number;
-  step: number;
-  /** Précision de la saisie au clavier dans le compteur (par défaut : step). */
-  typedStep?: number;
-  value: number;
-  digits: number;
-  valueText: string;
-  formatTick: (value: number) => string;
-  onChange: (value: number) => void;
-};
 
 /** Point du cadran, arrondi pour être identique côté serveur et navigateur. */
 function point(angle: number, radius: number) {
@@ -40,7 +22,7 @@ function arc(from: number, to: number, radius: number) {
   return `M${x1} ${y1}A${radius} ${radius} 0 ${to - from > 180 ? 1 : 0} 1 ${x2} ${y2}`;
 }
 
-export default function Gauge(props: Props) {
+export default function Gauge(props: GaugeProps) {
   const { id, label, unit, scale, min, max, step, value, onChange } = props;
   const [draft, setDraft] = useState<string | null>(null); // saisie en cours
   const angleOf = (v: number) => START + ((v - scale.min) / (scale.max - scale.min)) * SWEEP;

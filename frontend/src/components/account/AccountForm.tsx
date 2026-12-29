@@ -1,93 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import Tire from "@/components/Tire";
-import { ApiError, getAccount, login, register, resendCode, verifyEmail } from "@/lib/api";
+import { useAccountForm } from "@/hooks/useAccountForm";
 import { ESTIMATE_PATH, LOGIN_PATH, REGISTER_PATH } from "@/lib/site";
+import type { AccountMode } from "@/types/components";
 
 const LABEL = "block font-display text-xl font-bold";
 const HINT = "font-sans text-base font-normal";
 const TEXT_BUTTON = "min-h-11 cursor-pointer font-semibold underline decoration-flame decoration-2 underline-offset-4";
 
-export default function AccountForm({ mode }: { mode: "login" | "register" }) {
-  const router = useRouter();
-  const [askCode, setAskCode] = useState(false);
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+export default function AccountForm({ mode }: { mode: AccountMode }) {
+  const { fields, askCode, error, notice, busy, update, submit, sendNewCode, changeEmail } = useAccountForm(mode);
   const [visible, setVisible] = useState(false);
-  const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
 
-  // Déjà connecté : rien à faire ici.
+  // Nouvelle étape : le titre reçoit le focus.
   useEffect(() => {
-    getAccount().then(
-      (account) => account && router.replace(ESTIMATE_PATH),
-      () => {},
-    );
-  }, [router]);
-
-  /** Une action à la fois ; l'erreur éventuelle s'affiche sous le formulaire. */
-  async function run(action: () => Promise<void>) {
-    setBusy(true);
-    setError("");
-    setNotice("");
-    try {
-      await action();
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Une erreur est survenue.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function showCode(message: string) {
-    setCode("");
-    setAskCode(true);
-    setNotice(message);
-    requestAnimationFrame(() => heading.current?.focus());
-  }
-
-  async function enter() {
-    await login(email, password);
-    router.push(ESTIMATE_PATH);
-  }
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    run(async () => {
-      if (askCode) {
-        await verifyEmail(email, code);
-        return enter();
-      }
-      try {
-        if (mode === "login") return await enter();
-        await register({
-          email,
-          password,
-          first_name: firstName.trim() || undefined,
-          last_name: lastName.trim() || undefined,
-        });
-        showCode("Le code vient de partir par e-mail. Pensez à regarder dans les courriers indésirables.");
-      } catch (reason) {
-        if (!(reason instanceof ApiError)) throw reason;
-        // Compte créé, mais le serveur n'a pas réussi à envoyer le code.
-        if (mode === "register" && reason.status === 503) {
-          return showCode("Votre compte est créé, mais l'e-mail n'est pas parti. Demandez un nouveau code dans une minute.");
-        }
-        if (mode === "login" && reason.status === 403 && reason.message.includes("non vérifiée")) {
-          return showCode("Votre adresse n'est pas encore vérifiée. Entrez le code reçu, ou demandez-en un nouveau.");
-        }
-        throw reason;
-      }
-    });
-  }
+    if (askCode) heading.current?.focus();
+  }, [askCode]);
 
   const title = askCode ? "Vérifiez votre e-mail" : mode === "login" ? "Se connecter" : "Créer un compte";
   const action = askCode ? "Vérifier et entrer" : mode === "login" ? "Se connecter" : "Créer mon compte";
@@ -104,11 +36,14 @@ export default function AccountForm({ mode }: { mode: "login" | "register" }) {
         {title}
       </h1>
 
-      <form onSubmit={submit} className="mt-6 space-y-5">
+      <form onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }} className="mt-6 space-y-5">
         {askCode ? (
           <>
             <p className="text-lg">
-              Entrez le code à 6 chiffres qui confirme l&apos;adresse <strong className="break-words">{email}</strong>.
+              Entrez le code à 6 chiffres qui confirme l&apos;adresse <strong className="break-words">{fields.email}</strong>.
             </p>
             <label className={LABEL}>
               Code
@@ -120,8 +55,8 @@ export default function AccountForm({ mode }: { mode: "login" | "register" }) {
                 pattern="\d{6}"
                 title="6 chiffres"
                 required
-                value={code}
-                onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                value={fields.code}
+                onChange={(event) => update({ code: event.target.value.replace(/\D/g, "").slice(0, 6) })}
               />
             </label>
           </>
@@ -131,17 +66,17 @@ export default function AccountForm({ mode }: { mode: "login" | "register" }) {
               <div className="grid gap-5 sm:grid-cols-2">
                 <label className={LABEL}>
                   Prénom <span className={HINT}>(facultatif)</span>
-                  <input className="field" autoComplete="given-name" maxLength={100} value={firstName} onChange={(event) => setFirstName(event.target.value)} />
+                  <input className="field" autoComplete="given-name" maxLength={100} value={fields.firstName} onChange={(event) => update({ firstName: event.target.value })} />
                 </label>
                 <label className={LABEL}>
                   Nom <span className={HINT}>(facultatif)</span>
-                  <input className="field" autoComplete="family-name" maxLength={100} value={lastName} onChange={(event) => setLastName(event.target.value)} />
+                  <input className="field" autoComplete="family-name" maxLength={100} value={fields.lastName} onChange={(event) => update({ lastName: event.target.value })} />
                 </label>
               </div>
             )}
             <label className={LABEL}>
               E-mail
-              <input className="field" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+              <input className="field" type="email" autoComplete="email" required value={fields.email} onChange={(event) => update({ email: event.target.value })} />
             </label>
             <div>
               <label className={LABEL}>
@@ -153,8 +88,8 @@ export default function AccountForm({ mode }: { mode: "login" | "register" }) {
                   required
                   minLength={mode === "register" ? 8 : undefined}
                   maxLength={128}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
+                  value={fields.password}
+                  onChange={(event) => update({ password: event.target.value })}
                 />
               </label>
               <label className="mt-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5">
@@ -180,23 +115,14 @@ export default function AccountForm({ mode }: { mode: "login" | "register" }) {
             type="button"
             disabled={busy}
             className={TEXT_BUTTON}
-            onClick={() =>
-              run(async () => {
-                await resendCode(email);
-                setNotice("Un nouveau code est envoyé. Pensez à regarder dans les courriers indésirables.");
-              })
-            }
+            onClick={sendNewCode}
           >
             Recevoir un nouveau code
           </button>
           <button
             type="button"
             className={TEXT_BUTTON}
-            onClick={() => {
-              setAskCode(false);
-              setError("");
-              setNotice("");
-            }}
+            onClick={changeEmail}
           >
             Changer d&apos;adresse
           </button>

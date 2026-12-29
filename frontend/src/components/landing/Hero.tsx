@@ -66,7 +66,10 @@ export default function Hero() {
         </div>
       </div>
 
-      <p className="max-w-[52ch] text-lg">
+      <p className="font-display text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight font-bold text-balance">
+        Curieux de connaître le prix d&apos;une voiture&nbsp;? Ici, la réponse est rapide.
+      </p>
+      <p className="mt-2 max-w-[52ch] text-lg">
         Estimez le prix de votre voiture d&apos;occasion avec un modèle entraîné
         sur 6&nbsp;925 annonces.
       </p>

@@ -1,39 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { getAccount, logout, type Account } from "@/lib/api";
-import { ESTIMATE_PATH, LOGIN_PATH, REGISTER_PATH } from "@/lib/site";
+import LogoutButton from "@/components/account/LogoutButton";
+import { useAccount } from "@/hooks/useAccount";
+import { ESTIMATE_PATH, HISTORY_PATH, LOGIN_PATH, REGISTER_PATH } from "@/lib/site";
 
 /** Boutons du menu : connexion et inscription, ou le compte ouvert. */
 export default function AccountLinks() {
-  const [account, setAccount] = useState<Account | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    getAccount().then(
-      (found) => active && setAccount(found),
-      () => {}, // API éteinte : le menu reste celui d'un visiteur
-    );
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { data: account } = useAccount();
 
   if (account) {
     return (
       <>
-        <span className="max-w-[16ch] truncate font-medium max-md:hidden" title={account.email}>
+        <span className="max-w-[12ch] truncate font-medium max-xl:hidden" title={account.email}>
           {account.first_name || account.email}
         </span>
-        <button
-          type="button"
-          className="btn btn-ghost cursor-pointer"
-          onClick={() => logout().then(() => setAccount(null), () => {})}
-        >
-          Se déconnecter
-        </button>
-        <Link href={ESTIMATE_PATH} className="btn btn-primary max-sm:hidden">
+        <Link href={HISTORY_PATH} className="nav-link font-medium">
+          Historique
+        </Link>
+        <LogoutButton className="btn btn-ghost max-sm:hidden" />
+        <Link href={ESTIMATE_PATH} className="btn btn-primary">
           Estimer
         </Link>
       </>
