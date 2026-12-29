@@ -274,6 +274,35 @@ body {
   box-shadow: 0 0 0 2px var(--color-flame);
 }
 
+/* Chargement : un pneu qui tourne */
+.tire {
+  flex: none;
+  animation: tire-spin 0.9s linear infinite;
+}
+
+@keyframes tire-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Apparaît après un court délai : pas de clignotement si la réponse est rapide */
+.tire-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding-block: 3rem;
+  text-align: center;
+  animation: tire-appear 0.2s 0.15s backwards;
+}
+
+@keyframes tire-appear {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Route de progression, du hero au pied de page (masquée sur téléphone) */
 .road-zone {
   position: relative;
@@ -575,7 +604,8 @@ body {
 
   .xray,
   .hero-word > span,
-  .wheel img {
+  .wheel img,
+  .tire {
     animation: none;
   }
 

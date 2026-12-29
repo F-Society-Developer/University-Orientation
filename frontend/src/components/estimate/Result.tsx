@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Choices from "@/components/estimate/Choices";
+import Tire from "@/components/Tire";
 import { sendFeedback, type Estimate } from "@/lib/api";
 import { formatNumber } from "@/lib/site";
 
@@ -119,7 +120,8 @@ function FeedbackForm({ id }: { id: string }) {
             />
           </label>
           <p role="alert" className="font-semibold empty:hidden">{error}</p>
-          <button type="submit" disabled={state === "sending"} className="btn btn-ghost cursor-pointer disabled:opacity-50">
+          <button type="submit" disabled={state === "sending"} className="btn btn-ghost cursor-pointer disabled:pointer-events-none">
+            {state === "sending" && <Tire />}
             {state === "sending" ? "Envoi…" : "Envoyer mon avis"}
           </button>
         </form>
