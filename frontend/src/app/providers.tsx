@@ -3,7 +3,7 @@
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { ApiError } from "@/lib/api";
-import { keys } from "@/lib/queries";
+import { keys } from "@/lib/queryKeys";
 
 function createClient() {
   // Session expirée : le menu redevient celui d'un visiteur.
