@@ -57,8 +57,10 @@ def test_predict_history_feedback_and_stats(client, db_session):
     created = client.post("/predictions", json=CAR, headers=headers(user))
     assert created.status_code == 201, created.text
     body = created.json()
-    assert float(body["predicted_price"]) > 1_000_000
-    assert body["currency"] == "MGA"
+    assert body["currency"] == "INR"
+    assert float(body["predicted_price_mga"]) == pytest.approx(
+        float(body["predicted_price"]) * 50
+    )
     assert float(body["exchange_rate"]) == 50
     assert body["input_snapshot"]["engine"] > 0
     assert db_session.scalar(

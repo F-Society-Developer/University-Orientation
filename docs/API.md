@@ -7,7 +7,7 @@ Interactive documentation is available at `/docs` (Swagger UI) while the API run
 - **Access levels:** *Public* (no token), *User* (any logged-in account), *Admin* (role `admin`).
 - **Authentication:** send `Authorization: Bearer <token>`. In Swagger, click **Authorize** and use your e-mail as the username.
 - **Format:** JSON, except `POST /auth/token`, which takes form data.
-- **Prices:** Malagasy ariary (MGA). The model is trained on Indian rupee prices, converted with a daily exchange rate. If the rate service cannot be reached, the last known rate or `INR_TO_MGA_RATE` is used. [Rates By Exchange Rate API](https://www.exchangerate-api.com).
+- **Prices:** Indian rupees (INR), the currency of the training data. Estimates also give `predicted_price_mga`, a reference in Malagasy ariary converted with a daily exchange rate. If the rate service cannot be reached, the last known rate or `INR_TO_MGA_RATE` is used; without either, the MGA price is `null`. [Rates By Exchange Rate API](https://www.exchangerate-api.com).
 - **Tracing:** every response has an `X-Trace-Id` header. You can send your own UUID in the same header.
 - **Common errors:** `401` missing or invalid token, `403` disabled account or admin access required, `422` invalid input. Error messages are in French.
 
@@ -77,19 +77,19 @@ A user only sees their own predictions.
 | `max_power` | no | 20 to 700 |
 | `seats` | no | 2 to 14 |
 
-Omitted optional fields take the typical value for that car. The response contains `predicted_price`, `currency`, `exchange_rate` (INR to MGA rate applied), `status`, `latency_ms`, the `input_snapshot` actually used and `model_version_id`.
+Omitted optional fields take the typical value for that car. The response contains `predicted_price` (INR), `currency`, `predicted_price_mga`, `exchange_rate` (INR to MGA rate applied), `status`, `latency_ms`, the `input_snapshot` actually used and `model_version_id`.
 
-Errors: `422` unknown car or option, `503` no model in production (see `/admin/models/sync`) or no exchange rate, `500` prediction failed.
+Errors: `422` unknown car or option, `503` no model in production (see `/admin/models/sync`), `500` prediction failed.
 
 ### `POST /predictions/{id}/feedback`
 
 At least one of `rating` or `actual_price` is required.
 
 ```json
-{ "rating": 4, "actual_price": 29000000, "comment": "Close to the sale price" }
+{ "rating": 4, "actual_price": 580000, "comment": "Close to the sale price" }
 ```
 
-`rating` is 1 to 5, `actual_price` is greater than 0, `comment` is at most 1000 characters.
+`rating` is 1 to 5, `actual_price` (in INR) is greater than 0, `comment` is at most 1000 characters.
 
 ## Administration
 
