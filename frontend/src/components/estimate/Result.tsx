@@ -1,23 +1,15 @@
-"use client";
-
-import { useState, type FormEvent } from "react";
-import Choices from "@/components/estimate/Choices";
-import Tire from "@/components/Tire";
-import { sendFeedback, type Estimate } from "@/lib/api";
-import { formatNumber } from "@/lib/site";
+import FeedbackForm from "@/components/estimate/FeedbackForm";
+import type { Estimate } from "@/lib/api";
+import { thousands } from "@/lib/car";
 
 // Écart constaté sur les annonces de test : 8 prix sur 10 sont dans cette fourchette.
 const LOW = 0.78;
 const HIGH = 1.27;
 
-const RATINGS = ["1", "2", "3", "4", "5"];
-
-const thousands = (value: number) => formatNumber(Math.round(value / 1000) * 1000);
-
 type Props = {
   estimate: Estimate;
   car: string;
-  facts: string[];
+  facts: string;
   rare: boolean;
   onEdit: () => void;
   onRestart: () => void;
@@ -30,7 +22,7 @@ export default function Result({ estimate, car, facts, rare, onEdit, onRestart }
     <>
       <div className="mt-8 rounded-[36px] bg-asphalt px-5 py-12 text-center text-white md:rounded-[120px_120px_48px_48px] md:px-14">
         <p className="font-display text-3xl font-bold">{car}</p>
-        <p className="mt-1 text-white/80">{facts.join(", ")}</p>
+        <p className="mt-1 text-white/80">{facts}</p>
         <p className="mt-6 font-display text-[clamp(3.6rem,13vw,8rem)] leading-none font-bold text-flame tabular-nums">
           {thousands(price)}
         </p>
@@ -72,60 +64,10 @@ export default function Result({ estimate, car, facts, rare, onEdit, onRestart }
         </button>
       </div>
 
-      <FeedbackForm id={estimate.id} />
+      <section className="mt-14 border-t-4 border-asphalt pt-6">
+        <h2 className="font-display text-3xl font-bold">Cette estimation vous paraît juste ?</h2>
+        <FeedbackForm id={estimate.id} />
+      </section>
     </>
-  );
-}
-
-function FeedbackForm({ id }: { id: string }) {
-  const [rating, setRating] = useState("");
-  const [actual, setActual] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
-  const [error, setError] = useState("");
-
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setError("");
-    setState("sending");
-    try {
-      await sendFeedback(id, {
-        rating: Number(rating),
-        actual_price: actual ? Number(actual) : undefined,
-      });
-      setState("sent");
-    } catch (reason) {
-      setState("idle");
-      setError(reason instanceof Error ? reason.message : "Une erreur est survenue.");
-    }
-  }
-
-  return (
-    <section className="mt-14 border-t-4 border-asphalt pt-6">
-      <h2 className="font-display text-3xl font-bold">Cette estimation vous paraît juste ?</h2>
-      <div role="status">{state === "sent" && <p className="mt-3 text-lg">Merci, votre avis est enregistré.</p>}</div>
-      {state !== "sent" && (
-        <form onSubmit={submit} className="mt-5 space-y-6">
-          <Choices legend="Note, de 1 (pas du tout) à 5 (tout à fait)" name="rating" values={RATINGS} value={rating} onChange={setRating} />
-          <label className="block max-w-[420px] font-display text-xl font-bold">
-            Prix réel <span className="font-sans text-base font-normal">(en roupies, facultatif)</span>
-            <input
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={999_999_999_999}
-              step={1}
-              value={actual}
-              onChange={(event) => setActual(event.target.value)}
-              className="field"
-            />
-          </label>
-          <p role="alert" className="font-semibold empty:hidden">{error}</p>
-          <button type="submit" disabled={state === "sending"} className="btn btn-ghost cursor-pointer disabled:pointer-events-none">
-            {state === "sending" && <Tire />}
-            {state === "sending" ? "Envoi…" : "Envoyer mon avis"}
-          </button>
-        </form>
-      )}
-    </section>
   );
 }
