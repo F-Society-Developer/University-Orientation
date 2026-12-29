@@ -1,13 +1,6 @@
 import Link from "next/link";
 import AccountLinks from "@/components/account/AccountLinks";
-import { SITE_NAME } from "@/lib/site";
-
-const LINKS = [
-  ["/#essai", "Essayer"],
-  ["/#etapes", "Comment ça marche"],
-  ["/#fiabilite", "Fiabilité"],
-  ["/#questions", "Questions"],
-];
+import { SECTION_LINKS, SITE_NAME } from "@/lib/site";
 
 export default function Header() {
   return (
@@ -16,7 +9,7 @@ export default function Header() {
         {SITE_NAME}
       </Link>
       <nav aria-label="Sections" className="hidden gap-4 font-medium lg:flex xl:gap-7">
-        {LINKS.map(([href, label]) => (
+        {SECTION_LINKS.map(([href, label]) => (
           <a key={href} href={href} className="nav-link">
             {label}
           </a>
