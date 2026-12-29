@@ -469,16 +469,28 @@ body {
   visibility: hidden;
 }
 
-.farewell-sign {
-  position: absolute;
-  translate: -50% -50%;
-  padding: 2px 14px;
-  border: 2px solid var(--color-asphalt);
-  border-radius: 5px;
-  background: #fff;
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
+/* Pages légales */
+.legal-text > * + * {
+  margin-top: 0.75rem;
+}
+
+.legal-text ul {
+  padding-left: 1.2rem;
+  list-style: square;
+}
+
+.legal-text li::marker {
+  color: var(--color-flame);
+}
+
+.legal-text li + li {
+  margin-top: 0.35rem;
+}
+
+.legal-text a {
+  font-weight: 600;
+  text-decoration: underline var(--color-flame) 2px;
+  text-underline-offset: 4px;
 }
 
 /* Hero : un cercle autour du pointeur efface la carrosserie et montre le squelette */
