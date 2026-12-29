@@ -7,7 +7,7 @@ const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 const SESSION = "session";
 
 const ALLOWED: Record<string, RegExp> = {
-  GET: /^\/(auth\/me|catalog\/(options|brands(\/[^/]+\/models(\/[^/]+)?)?))$/,
+  GET: /^\/(auth\/me|predictions|catalog\/(options|brands(\/[^/]+\/models(\/[^/]+)?)?))$/,
   POST: /^\/(auth\/(register|verify-email|resend-otp|login|logout)|predictions(\/[\w-]+\/feedback)?)$/,
 };
 
@@ -60,6 +60,11 @@ async function relay(request: Request) {
   }
   if (path === "/auth/me" && !session) return Response.json(null);
 
+  // L'historique du compte visiteur mélange tous les visiteurs : il n'est jamais montré.
+  if (path === "/predictions" && request.method === "GET" && !session) {
+    return problem(401, "Connectez-vous pour voir votre historique.");
+  }
+
   try {
     if (path === "/auth/login") {
       const response = await send(path, "POST", body);
@@ -71,7 +76,7 @@ async function relay(request: Request) {
     }
 
     if (path === "/auth/me" || path.startsWith("/predictions")) {
-      let response = await send(path, request.method, body, session ?? guestToken ?? (await loginGuest()));
+      let response = await send(path + url.search, request.method, body, session ?? guestToken ?? (await loginGuest()));
       if (response.status !== 401) return forward(response);
 
       if (session) {
