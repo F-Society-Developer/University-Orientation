@@ -70,23 +70,25 @@ export default function Gauge(props: GaugeProps) {
           <path d={arc(START, START + SWEEP, 130)} fill="none" stroke="#2b2d33" strokeWidth="8" />
           <path d={arc(START, angleOf(value), 130)} fill="none" stroke="var(--color-flame)" strokeWidth="8" />
 
-          {ticks.map((v) => {
-            const major = (v - scale.min) % scale.major === 0;
-            const [x1, y1] = point(angleOf(v), 120);
-            const [x2, y2] = point(angleOf(v), major ? 104 : 112);
-            const [tx, ty] = point(angleOf(v), 86);
-            const usable = v >= min && v <= max;
-            return (
-              <g key={v} opacity={usable ? 1 : 0.4}>
-                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#fff" strokeWidth={major ? 3.5 : 1.5} />
-                {major && (
-                  <text x={tx} y={ty} dy="7" textAnchor="middle" fontSize="20" fontWeight="600" fill="#fff" className="font-display">
-                    {props.formatTick(v)}
-                  </text>
-                )}
-              </g>
-            );
-          })}
+          <g className="dial">
+            {ticks.map((v) => {
+              const major = (v - scale.min) % scale.major === 0;
+              const [x1, y1] = point(angleOf(v), 120);
+              const [x2, y2] = point(angleOf(v), major ? 104 : 112);
+              const [tx, ty] = point(angleOf(v), 86);
+              const usable = v >= min && v <= max;
+              return (
+                <g key={v} opacity={usable ? 1 : 0.4}>
+                  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#fff" strokeWidth={major ? 3.5 : 1.5} />
+                  {major && (
+                    <text x={tx} y={ty} dy="7" textAnchor="middle" fontSize="20" fontWeight="600" fill="#fff" className="font-display">
+                      {props.formatTick(v)}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </g>
 
           <text x="150" y="112" textAnchor="middle" fontSize="15" fill="#b9bcc4">
             {unit}
