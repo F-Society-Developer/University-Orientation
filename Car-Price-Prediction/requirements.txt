@@ -1,0 +1,8 @@
+pandas
+scikit-learn
+joblib
+streamlit
+scipy
+matplotlib>=3.10
+ipykernel
+nbconvert
