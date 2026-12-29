@@ -1,6 +1,6 @@
 "use client";
 
-import type { PointerEvent } from "react";
+import { useState, type PointerEvent } from "react";
 import Odometer from "@/components/landing/Odometer";
 
 const START = -135; // angle du minimum, 0 = vers le haut
@@ -16,6 +16,8 @@ type Props = {
   min: number;
   max: number;
   step: number;
+  /** Précision de la saisie au clavier dans le compteur (par défaut : step). */
+  typedStep?: number;
   value: number;
   digits: number;
   valueText: string;
@@ -40,6 +42,7 @@ function arc(from: number, to: number, radius: number) {
 
 export default function Gauge(props: Props) {
   const { id, label, unit, scale, min, max, step, value, onChange } = props;
+  const [draft, setDraft] = useState<string | null>(null); // saisie en cours
   const angleOf = (v: number) => START + ((v - scale.min) / (scale.max - scale.min)) * SWEEP;
 
   const ticks: number[] = [];
@@ -53,8 +56,18 @@ export default function Gauge(props: Props) {
     const dy = event.clientY - box.top - box.height / 2;
     const angle = (Math.atan2(dx, -dy) * 180) / Math.PI;
     const raw = scale.min + ((angle - START) / SWEEP) * (scale.max - scale.min);
-    const stepped = min + Math.round((raw - min) / step) * step;
-    onChange(Math.min(max, Math.max(min, stepped)));
+    onChange(nearest(raw, step));
+  }
+
+  /** Valeur permise la plus proche. */
+  function nearest(raw: number, by: number) {
+    const stepped = min + Math.round((raw - min) / by) * by;
+    return Math.min(max, Math.max(min, stepped));
+  }
+
+  function commit() {
+    if (draft) onChange(nearest(Number(draft), props.typedStep ?? step));
+    setDraft(null);
   }
 
   return (
@@ -104,7 +117,31 @@ export default function Gauge(props: Props) {
           <circle cx="150" cy="150" r="7" fill="#0c0d0f" />
         </svg>
         <div className="pointer-events-none absolute inset-x-0 top-[76.5%] flex justify-center">
-          <Odometer value={value} digits={props.digits} />
+          <div className="pointer-events-auto relative">
+            <Odometer value={value} digits={props.digits} />
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              aria-label={`${label}, saisie au clavier`}
+              className="odometer-input"
+              value={draft ?? String(value)}
+              onFocus={(event) => {
+                setDraft(String(value));
+                event.currentTarget.select();
+              }}
+              onChange={(event) => setDraft(event.target.value.replace(/\D/g, "").slice(0, props.digits))}
+              onBlur={commit}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault(); // valide le compteur, pas le formulaire
+                  event.currentTarget.blur();
+                } else if (event.key === "Escape") {
+                  setDraft(String(value));
+                }
+              }}
+            />
+          </div>
         </div>
       </div>
 
