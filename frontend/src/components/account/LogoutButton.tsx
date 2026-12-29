@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useLogout } from "@/lib/queries";
+import { useLogout } from "@/hooks/useAccount";
 
 /** Ferme la session et revient à l'accueil. */
 export default function LogoutButton({ className }: { className: string }) {
