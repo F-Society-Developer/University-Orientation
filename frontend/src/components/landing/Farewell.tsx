@@ -3,9 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { bend } from "@/components/landing/Road";
 import TopCar from "@/components/landing/TopCar";
-
-type Point = { x: number; y: number; nx: number; ny: number; d: number };
-type Pair = [number, number];
+import type { Pair, RoadPoint } from "@/types/components";
 
 const DURATION = 9000;
 const RAIL_LEFT = 6; // même marge que .road-rail
@@ -21,8 +19,8 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
 
 /** Échantillonne des courbes de Bézier enchaînées : position, normale, distance parcourue. */
-function sample(start: Pair, curves: [Pair, Pair, Pair][]): Point[] {
-  const points: Point[] = [];
+function sample(start: Pair, curves: [Pair, Pair, Pair][]): RoadPoint[] {
+  const points: RoadPoint[] = [];
   let [x0, y0] = start;
   let d = 0;
   for (const [[x1, y1], [x2, y2], [x3, y3]] of curves) {
@@ -47,7 +45,7 @@ function sample(start: Pair, curves: [Pair, Pair, Pair][]): Point[] {
   return points;
 }
 
-function pointAt(points: Point[], d: number): Point {
+function pointAt(points: RoadPoint[], d: number): RoadPoint {
   const i = Math.max(1, points.findIndex((p) => p.d >= d));
   const a = points[i - 1];
   const b = points[i];
@@ -89,7 +87,7 @@ function layout(width: number, height: number) {
   /** Largeur de la route : elle s'élargit, comme si la caméra descendait. */
   const breadth = (d: number) => from + (to - from) * smooth(d / (forkAt * 0.8));
 
-  const ribbon = (points: Point[], part: number) => {
+  const ribbon = (points: RoadPoint[], part: number) => {
     const side = (sign: number) =>
       points.map((p) => {
         const r = (sign * part * breadth(p.d)) / 2;
@@ -97,7 +95,7 @@ function layout(width: number, height: number) {
       });
     return `M${[...side(1), ...side(-1).reverse()].join("L")}Z`;
   };
-  const line = (points: Point[]) => `M${points.map((p) => pair(p.x, p.y)).join("L")}`;
+  const line = (points: RoadPoint[]) => `M${points.map((p) => pair(p.x, p.y)).join("L")}`;
 
   // Les pointillés reprennent une fois les deux branches bien séparées.
   const apart = forkAt + (routes[0].at(-1)!.d - forkAt) * 0.42;
