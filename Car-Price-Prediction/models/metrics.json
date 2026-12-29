@@ -1,0 +1,44 @@
+{
+  "meilleur": "Random Forest",
+  "nb_annonces": 6925,
+  "resultats": [
+    {
+      "modele": "Référence (prix médian)",
+      "mae_validation": 280256,
+      "mae_test": 268721,
+      "rmse_test": 504749,
+      "r2_test": -0.043,
+      "erreur_mediane_pct": 42.1
+    },
+    {
+      "modele": "Régression linéaire (Ridge)",
+      "mae_validation": 79768,
+      "mae_test": 74766,
+      "rmse_test": 158487,
+      "r2_test": 0.897,
+      "erreur_mediane_pct": 12.0
+    },
+    {
+      "modele": "Random Forest",
+      "mae_validation": 78191,
+      "mae_test": 70002,
+      "rmse_test": 152255,
+      "r2_test": 0.905,
+      "erreur_mediane_pct": 11.4
+    }
+  ],
+  "importance": {
+    "year": 136355.0,
+    "max_power": 106441.0,
+    "engine": 38232.0,
+    "transmission": 13715.0,
+    "fuel": 11912.0,
+    "km_driven": 11873.0,
+    "brand": 8677.0,
+    "model": 7358.0,
+    "mileage": 5416.0,
+    "owner": 3400.0,
+    "seats": 815.0,
+    "seller_type": 230.0
+  }
+}
