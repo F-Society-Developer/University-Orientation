@@ -53,7 +53,37 @@ body {
   cursor: pointer;
 }
 
+/* Hero : un cercle autour du pointeur efface la carrosserie et montre le squelette */
+@property --reveal {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.xray {
+  --reveal: 0px;
+  --spot: circle var(--reveal) at var(--x, 50%) var(--y, 50%);
+  touch-action: pan-y;
+  transition: --reveal 0.35s ease-out;
+}
+
+.xray[data-active="true"] {
+  --reveal: clamp(80px, 13vw, 190px);
+}
+
+.xray-body {
+  mask-image: radial-gradient(var(--spot), transparent 88%, #000 100%);
+}
+
+.xray-skeleton {
+  mask-image: radial-gradient(var(--spot), #000 88%, transparent 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .xray {
+    transition: none;
+  }
+
   html {
     scroll-behavior: auto;
   }
