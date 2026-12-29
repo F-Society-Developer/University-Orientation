@@ -73,10 +73,10 @@ Cordialement,
             <td style="background:linear-gradient(135deg, #2563eb, #1d4ed8); padding:32px 24px; text-align:center;">
               <div style="font-size:34px; line-height:1;">🎓</div>
               <div style="margin-top:10px; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:1px;">
-                ORIENTA
+                CAR PRICE
               </div>
               <div style="margin-top:6px; font-size:14px; color:#dbeafe;">
-                Orientation Universitaire
+                Estimation de voitures d'occasion
               </div>
             </td>
           </tr>
@@ -124,7 +124,7 @@ Cordialement,
                 Si vous n'êtes pas à l'origine de cette demande, vous pouvez simplement ignorer cet e-mail.
               </p>
               <p style="margin:0; font-size:12px; color:#9ca3af; text-align:center;">
-                © 2026 ORIENTA — Orientation Universitaire
+                © 2026 CAR PRICE — Estimation de voitures d'occasion
               </p>
             </td>
           </tr>

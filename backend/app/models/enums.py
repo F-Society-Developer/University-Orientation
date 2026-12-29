@@ -10,8 +10,7 @@ def enum_values(enum_class):
 
 
 class UserRole(str, Enum):
-    STUDENT = "student"
-    MASTER = "Master"
+    USER = "user"
     ADMIN = "admin"
 
 
@@ -35,13 +34,12 @@ class Environment(str, Enum):
     PRODUCTION = "production"
 
 
-class RecommendationStatus(str, Enum):
-    PENDING = "pending"
+class PredictionStatus(str, Enum):
     SUCCESS = "success"
     FAILED = "failed"
 
 
-class RecommendationSource(str, Enum):
+class PredictionSource(str, Enum):
     WEB = "web"
     API = "api"
     BATCH = "batch"
@@ -75,16 +73,16 @@ environment_enum = SQLEnum(
     values_callable=enum_values,
 )
 
-recommendation_status_enum = SQLEnum(
-    RecommendationStatus,
-    name="recommendation_status_enum",
+prediction_status_enum = SQLEnum(
+    PredictionStatus,
+    name="prediction_status_enum",
     metadata=Base.metadata,
     values_callable=enum_values,
 )
 
-recommendation_source_enum = SQLEnum(
-    RecommendationSource,
-    name="recommendation_source_enum",
+prediction_source_enum = SQLEnum(
+    PredictionSource,
+    name="prediction_source_enum",
     metadata=Base.metadata,
     values_callable=enum_values,
 )

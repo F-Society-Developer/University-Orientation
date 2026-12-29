@@ -1,31 +1,21 @@
-import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import TrustMetrics from "@/components/TrustMetrics";
-import ProblemSolution from "@/components/ProblemSolution";
-import Playground from "@/components/Playground";
-import Features from "@/components/Features";
-import Security from "@/components/Security";
-import Testimonials from "@/components/Testimonials";
-import Pricing from "@/components/Pricing";
-import FAQ from "@/components/FAQ";
-import CTABanner from "@/components/CTABanner";
-import Footer from "@/components/Footer";
+import Factors from "@/components/landing/Factors";
+import Footer from "@/components/landing/Footer";
+import Header from "@/components/landing/Header";
+import Hero from "@/components/landing/Hero";
+import Questions from "@/components/landing/Questions";
+import Reliability from "@/components/landing/Reliability";
+import Steps from "@/components/landing/Steps";
 
 export default function Home() {
   return (
     <>
-      <Navbar />
+      <Header />
       <main>
         <Hero />
-        <TrustMetrics />
-        <ProblemSolution />
-        <Playground />
-        <Features />
-        <Security />
-        <Testimonials />
-        <Pricing />
-        <FAQ />
-        <CTABanner />
+        <Steps />
+        <Factors />
+        <Reliability />
+        <Questions />
       </main>
       <Footer />
     </>
