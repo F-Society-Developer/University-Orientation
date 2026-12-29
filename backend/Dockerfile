@@ -42,7 +42,9 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 USER appuser
 
 # Copy the source code into the container.
-COPY ./app /app
+COPY ./app /app/app
+COPY ./alembic.ini /app/alembic.ini
+COPY ./migrations /app/migrations
 
 # Expose the port that the application listens on.
 EXPOSE 8000

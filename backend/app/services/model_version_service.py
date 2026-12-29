@@ -4,7 +4,8 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.core.audit_events import AuditEventType
-from app.models.enums import ModelStatus
+from app.ml import car_model
+from app.models.enums import Environment, ModelStatus, TrainingType
 from app.models.model_version import ModelVersion
 from app.models.user import User
 from app.repositories.model_version_repository import (
@@ -251,3 +252,44 @@ def change_model_status(
     db.commit()
     db.refresh(model)
     return model
+
+
+def sync_model_from_artifact(
+    db: Session,
+    actor: User | None = None,
+) -> ModelVersion:
+    """Register the model file on disk and put it in production."""
+    _, version = car_model.load_model()
+    metrics = car_model.load_metrics()
+
+    model = get_model_version_by_version(db, version)
+    if model is None:
+        model = register_model_version(
+            db,
+            ModelVersionCreate(
+                name="car-price",
+                version=version,
+                algorithm=metrics["meilleur"],
+                training_type=TrainingType.INITIAL,
+                environment=Environment.PRODUCTION,
+                metrics=metrics,
+                dataset_path="Car-Price-Prediction/data/cars.csv",
+            ),
+            actor=actor,
+        )
+
+    for other in list_model_versions(db):
+        if other.id != model.id and other.status == ModelStatus.PRODUCTION:
+            change_model_status(
+                db,
+                other.id,
+                ModelStatusUpdate(status=ModelStatus.ARCHIVED),
+                actor=actor,
+            )
+
+    return change_model_status(
+        db,
+        model.id,
+        ModelStatusUpdate(status=ModelStatus.PRODUCTION),
+        actor=actor,
+    )

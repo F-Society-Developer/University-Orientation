@@ -32,5 +32,5 @@ SMTP_APP_PASSWORD = require_env("SMTP_APP_PASSWORD")
 SMTP_FROM_EMAIL = require_env("SMTP_FROM_EMAIL")
 SMTP_FROM_NAME = os.getenv(
     "SMTP_FROM_NAME",
-    "Orientation Universitaire",
+    "Car Price",
 )
