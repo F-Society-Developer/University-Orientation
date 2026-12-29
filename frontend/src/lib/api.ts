@@ -1,54 +1,16 @@
-export type CarOptions = {
-  fuel: string[];
-  seller_type: string[];
-  transmission: string[];
-  owner: string[];
-  year_min: number;
-  year_max: number;
-};
+import type {
+  Account,
+  CarDetails,
+  CarOptions,
+  Credentials,
+  EmailCode,
+  Estimate,
+  EstimateRequest,
+  Feedback,
+  Registration,
+} from "@/types/api";
 
-export type CarDetails = {
-  brand: string;
-  model: string;
-  listings: number;
-  typical: { year: number; mileage: number; engine: number; max_power: number; seats: number };
-  fuels: string[];
-  transmissions: string[];
-};
-
-export type EstimateRequest = {
-  brand: string;
-  model: string;
-  year: number;
-  km_driven: number;
-  fuel: string;
-  seller_type: string;
-  transmission: string;
-  owner: string;
-  mileage?: number;
-  engine?: number;
-  max_power?: number;
-  seats?: number;
-};
-
-/** Les montants arrivent sous forme de texte (décimaux exacts). */
-export type Estimate = {
-  id: string;
-  input_snapshot: EstimateRequest;
-  /** null si le calcul a échoué. */
-  predicted_price: string | null;
-  predicted_price_mga: string | null;
-  feedback_rating: number | null;
-  actual_price: string | null;
-  created_at: string;
-};
-
-export type Feedback = { rating?: number; actual_price?: number; comment?: string };
-
-export type Account = { email: string; first_name: string | null };
-
-export type Registration = { email: string; password: string; first_name?: string; last_name?: string };
-
+/** Refus ou panne du backend, avec un message à afficher tel quel. */
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
     super(message);
@@ -96,7 +58,7 @@ export const sendFeedback = (id: string, data: Feedback) =>
 /** null pour un visiteur sans compte. */
 export const getAccount = () => call<Account | null>("/auth/me");
 export const register = (data: Registration) => call<Account>("/auth/register", data);
-export const verifyEmail = (data: { email: string; otp: string }) => call("/auth/verify-email", data);
+export const verifyEmail = (data: EmailCode) => call("/auth/verify-email", data);
 export const resendCode = (email: string) => call("/auth/resend-otp", { email });
-export const login = (data: { email: string; password: string }) => call("/auth/login", data);
+export const login = (data: Credentials) => call("/auth/login", data);
 export const logout = () => call("/auth/logout", {});
