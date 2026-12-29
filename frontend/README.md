@@ -30,6 +30,7 @@ dans `backend/.env`.
 
 - `src/app/page.tsx` : landing
 - `src/app/estimer/`, `src/components/estimate/` : formulaire d'estimation
+- `src/app/historique/`, `src/components/history/` : estimations du compte connecté
 - `src/app/connexion/`, `src/app/inscription/`, `src/components/account/` : comptes
 - `src/app/api/` : relais vers le backend (catalogue, estimations, comptes) et cookie de session
 - `src/lib/api.ts` : appels au backend
