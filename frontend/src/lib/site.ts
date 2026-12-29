@@ -1,4 +1,4 @@
-export const SITE_NAME = "Prix d'occase";
+export const SITE_NAME = "Fast and Curious";
 
 // Pages de la partie client.
 export const LOGIN_PATH = "/connexion";
