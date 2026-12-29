@@ -2,13 +2,46 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment, useState, type PointerEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type PointerEvent } from "react";
 import { ESTIMATE_PATH, REGISTER_PATH, SITE_NAME } from "@/lib/site";
 
 const SIZE = { width: 1774, height: 887, sizes: "(min-width: 1200px) 1150px, 100vw" };
 
 export default function Hero() {
   const [active, setActive] = useState(false);
+  const car = useRef<HTMLDivElement>(null);
+
+  // Au défilement, la voiture repart par la gauche : --leave va de 0 (garée) à 1 (sortie).
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    let shown = 0;
+
+    function drive() {
+      const box = car.current;
+      if (!box) return;
+      // Sortie avant que le bas de la voiture ne quitte le haut de l'écran.
+      const bottom = box.getBoundingClientRect().bottom + window.scrollY;
+      const share = Math.min(1, Math.max(0, window.scrollY / (bottom * 0.75)));
+      const goal = share ** 1.6; // démarre doucement, puis accélère
+      shown += (goal - shown) * 0.16;
+      const done = Math.abs(goal - shown) < 0.0005;
+      if (done) shown = goal;
+      box.style.setProperty("--leave", shown.toFixed(4));
+      frame = done ? 0 : requestAnimationFrame(drive);
+    }
+
+    function readScroll() {
+      if (!frame) frame = requestAnimationFrame(drive);
+    }
+
+    readScroll();
+    window.addEventListener("scroll", readScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", readScroll);
+    };
+  }, []);
 
   // La position passe par des variables CSS : aucun rendu React à chaque mouvement.
   function follow(event: PointerEvent<HTMLDivElement>) {
@@ -32,6 +65,7 @@ export default function Hero() {
       </h1>
 
       <div
+        ref={car}
         className="xray relative z-10 max-w-full"
         data-active={active}
         onPointerEnter={follow}
