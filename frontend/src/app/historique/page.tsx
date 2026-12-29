@@ -10,7 +10,7 @@ export default function HistoryPage() {
   return (
     <>
       <Header />
-      <main className="band min-h-[calc(100svh-70px)] bg-white pt-8 pb-20 md:pt-12">
+      <main className="band min-h-[calc(100svh-70px)] bg-paper pt-8 pb-20 md:pt-12">
         <History />
       </main>
       <SiteFooter />
