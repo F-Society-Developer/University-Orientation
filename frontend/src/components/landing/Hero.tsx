@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type PointerEvent } from "react";
-import { REGISTER_PATH } from "@/lib/site";
+import { Fragment, useState, type PointerEvent } from "react";
+import { REGISTER_PATH, SITE_NAME } from "@/lib/site";
 
 const SIZE = { width: 1774, height: 887, sizes: "(min-width: 1200px) 1150px, 100vw" };
 
@@ -19,13 +19,20 @@ export default function Hero() {
   }
 
   return (
-    <section className="flex flex-col items-center overflow-hidden bg-white px-5 pt-6 pb-10 text-center md:min-h-[calc(100svh-70px)] md:justify-center md:pt-2">
-      <h1 className="font-display text-[clamp(2.6rem,6vw,5rem)] leading-none font-bold text-balance">
-        Combien vaut votre voiture d&apos;occasion&nbsp;?
+    <section className="hero flex flex-col items-center overflow-hidden bg-white px-5 pt-6 pb-10 text-center md:min-h-[calc(100svh-70px)] md:justify-center md:pt-2">
+      <h1 className="hero-name font-display font-bold text-flame uppercase">
+        {SITE_NAME.split(" ").map((word, i) => (
+          <Fragment key={word}>
+            {i > 0 && " "}
+            <span className="hero-word">
+              <span style={{ animationDelay: `${0.1 + i * 0.25}s` }}>{word}</span>
+            </span>
+          </Fragment>
+        ))}
       </h1>
 
       <div
-        className="xray relative w-full max-w-[min(1150px,calc((100svh-290px)*2))] max-md:max-w-none"
+        className="xray relative z-10 max-w-full"
         data-active={active}
         onPointerEnter={follow}
         onPointerDown={follow}
@@ -41,19 +48,27 @@ export default function Hero() {
           draggable={false}
           className="xray-skeleton absolute inset-0 h-full w-full"
         />
-        <Image
-          {...SIZE}
-          src="/hero.png"
-          alt="Voiture de sport orange vue de trois quarts avant"
-          preload
-          draggable={false}
-          className="xray-body relative h-auto w-full"
-        />
+        <div className="xray-body relative">
+          <Image
+            {...SIZE}
+            src="/hero.png"
+            alt="Voiture de sport orange vue de trois quarts avant"
+            preload
+            draggable={false}
+            className="h-auto w-full"
+          />
+          {/* Copies de l'image réduites à une jante, qui tournent à l'arrivée */}
+          {["wheel-front", "wheel-rear"].map((wheel) => (
+            <div key={wheel} aria-hidden className={`wheel ${wheel}`}>
+              <Image {...SIZE} src="/hero.png" alt="" loading="eager" draggable={false} className="h-full w-full" />
+            </div>
+          ))}
+        </div>
       </div>
 
       <p className="max-w-[52ch] text-lg">
-        Un modèle entraîné sur 6&nbsp;925 annonces regarde l&apos;année, la
-        puissance et dix autres détails pour estimer son prix.
+        Estimez le prix de votre voiture d&apos;occasion avec un modèle entraîné
+        sur 6&nbsp;925 annonces.
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-3">
         <Link href={REGISTER_PATH} className="rounded-md bg-asphalt px-5 py-3 font-semibold text-white hover:bg-tarmac">
