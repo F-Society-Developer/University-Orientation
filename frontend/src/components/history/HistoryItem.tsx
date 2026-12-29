@@ -12,9 +12,7 @@ function gap(estimated: number, actual: number) {
   return `L'estimation était ${formatNumber(percent)} % ${estimated > actual ? "au-dessus" : "en dessous"}.`;
 }
 
-type Props = { estimate: Estimate; onChange: (estimate: Estimate) => void };
-
-export default function HistoryItem({ estimate, onChange }: Props) {
+export default function HistoryItem({ estimate }: { estimate: Estimate }) {
   const { input_snapshot: car, feedback_rating: rating } = estimate;
   const price = estimate.predicted_price === null ? null : Number(estimate.predicted_price);
   const actual = estimate.actual_price === null ? null : Number(estimate.actual_price);
@@ -57,7 +55,7 @@ export default function HistoryItem({ estimate, onChange }: Props) {
             <summary className="w-fit cursor-pointer py-2 font-semibold underline decoration-flame decoration-2 underline-offset-4">
               Noter et ajouter le prix réel
             </summary>
-            <FeedbackForm id={estimate.id} onSent={onChange} />
+            <FeedbackForm id={estimate.id} />
           </details>
         )
       )}
