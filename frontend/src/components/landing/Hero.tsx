@@ -70,11 +70,14 @@ export default function Hero() {
         Estimez le prix de votre voiture d&apos;occasion avec un modèle entraîné
         sur 6&nbsp;925 annonces.
       </p>
-      <div className="mt-5 flex flex-wrap justify-center gap-3">
-        <Link href={REGISTER_PATH} className="rounded-md bg-asphalt px-5 py-3 font-semibold text-white hover:bg-tarmac">
+      <div className="mt-5 flex flex-wrap justify-center gap-4">
+        <Link href={REGISTER_PATH} className="btn btn-primary btn-lg">
           Estimer ma voiture
+          <svg viewBox="0 0 20 14" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+            <path d="M1 7h17M12 1l6 6-6 6" />
+          </svg>
         </Link>
-        <a href="#essai" className="rounded-md border-2 border-asphalt px-5 py-2.5 font-semibold hover:bg-asphalt hover:text-white">
+        <a href="#essai" className="btn btn-ghost btn-lg">
           Essayer sans compte
         </a>
       </div>
