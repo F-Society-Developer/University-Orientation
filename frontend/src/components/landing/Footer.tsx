@@ -11,9 +11,9 @@ export default function Footer() {
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-6">
         <div>
           <Logo />
-          <h2 className="title mt-5 max-w-[14ch]">Prêt à estimer votre voiture&nbsp;?</h2>
+          <h2 data-reveal="wipe" className="title mt-5 max-w-[14ch]">Prêt à estimer votre voiture&nbsp;?</h2>
         </div>
-        <div className="flex flex-wrap items-center gap-4">
+        <div data-reveal="rise" className="flex flex-wrap items-center gap-4">
           <Link href={ESTIMATE_PATH} className="btn btn-dark btn-lg">
             Estimer une voiture
           </Link>
