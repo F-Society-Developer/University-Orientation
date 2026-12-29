@@ -222,6 +222,34 @@ body {
   transition: transform 0.45s cubic-bezier(0.3, 0.9, 0.4, 1);
 }
 
+/* Champ posé sur le compteur : invisible, sauf pendant la saisie */
+.odometer-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: 5px;
+  background: #fff;
+  color: var(--color-asphalt);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+  cursor: text;
+  opacity: 0;
+}
+
+.odometer-input:focus {
+  opacity: 1;
+  outline: 3px solid var(--color-flame);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.odometer:has(+ .odometer-input:hover) {
+  box-shadow: 0 0 0 2px var(--color-flame);
+}
+
 /* Route de progression, du hero au pied de page (masquée sur téléphone) */
 .road-zone {
   position: relative;
