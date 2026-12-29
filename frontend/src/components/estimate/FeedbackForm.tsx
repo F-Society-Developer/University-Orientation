@@ -3,38 +3,25 @@
 import { useState, type FormEvent } from "react";
 import Tire from "@/components/Tire";
 import Choices from "@/components/estimate/Choices";
-import { sendFeedback, type Estimate } from "@/lib/api";
+import { useSendFeedback } from "@/lib/queries";
 
 const RATINGS = ["1", "2", "3", "4", "5"];
 
 /** Note et prix réel d'une estimation : un seul envoi possible. */
-export default function FeedbackForm({ id, onSent }: { id: string; onSent?: (estimate: Estimate) => void }) {
+export default function FeedbackForm({ id }: { id: string }) {
   const [rating, setRating] = useState("");
   const [actual, setActual] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
-  const [error, setError] = useState("");
+  const feedback = useSendFeedback(id);
 
-  async function submit(event: FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
-    setError("");
-    setState("sending");
-    try {
-      const updated = await sendFeedback(id, {
-        rating: Number(rating),
-        actual_price: actual ? Number(actual) : undefined,
-      });
-      setState("sent");
-      onSent?.(updated);
-    } catch (reason) {
-      setState("idle");
-      setError(reason instanceof Error ? reason.message : "Une erreur est survenue.");
-    }
+    feedback.mutate({ rating: Number(rating), actual_price: actual ? Number(actual) : undefined });
   }
 
   return (
     <>
-      <div role="status">{state === "sent" && <p className="mt-3 text-lg">Merci, votre avis est enregistré.</p>}</div>
-      {state !== "sent" && (
+      <div role="status">{feedback.isSuccess && <p className="mt-3 text-lg">Merci, votre avis est enregistré.</p>}</div>
+      {!feedback.isSuccess && (
         <form onSubmit={submit} className="mt-5 space-y-6">
           <Choices legend="Note, de 1 (pas du tout) à 5 (tout à fait)" name={`rating-${id}`} values={RATINGS} value={rating} onChange={setRating} />
           <label className="block max-w-[420px] font-display text-xl font-bold">
@@ -50,10 +37,10 @@ export default function FeedbackForm({ id, onSent }: { id: string; onSent?: (est
               className="field"
             />
           </label>
-          <p role="alert" className="font-semibold empty:hidden">{error}</p>
-          <button type="submit" disabled={state === "sending"} className="btn btn-ghost cursor-pointer disabled:pointer-events-none">
-            {state === "sending" && <Tire />}
-            {state === "sending" ? "Envoi…" : "Envoyer mon avis"}
+          <p role="alert" className="font-semibold empty:hidden">{feedback.error?.message}</p>
+          <button type="submit" disabled={feedback.isPending} className="btn btn-ghost cursor-pointer disabled:pointer-events-none">
+            {feedback.isPending && <Tire />}
+            {feedback.isPending ? "Envoi…" : "Envoyer mon avis"}
           </button>
         </form>
       )}
