@@ -12,6 +12,7 @@ from app.api.dependencies import (
     get_db,
     require_admin,
 )
+from app.ml.car_model import ModelUnavailableError
 from app.models.user import User
 from app.schemas.model_version import (
     ModelStatusUpdate,
@@ -28,6 +29,7 @@ from app.services.model_version_service import (
     get_all_model_versions,
     get_model_version,
     register_model_version,
+    sync_model_from_artifact,
     update_model_version,
 )
 
@@ -46,6 +48,18 @@ def list_models(
     admin: User = Depends(require_admin),
 ):
     return get_all_model_versions(db)
+
+
+@router.post("/sync", response_model=ModelVersionResponse)
+def sync_model(
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    """Register the trained model file and put it in production."""
+    try:
+        return sync_model_from_artifact(db, actor=admin)
+    except ModelUnavailableError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from None
 
 
 @router.get(
