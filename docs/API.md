@@ -5,6 +5,7 @@ Interactive documentation is available at `/docs` (Swagger UI) while the API run
 ## Conventions
 
 - **Access levels:** *Public* (no token), *User* (any logged-in account), *Admin* (role `admin`).
+- **Testing without login:** set `AUTH_DISABLED=true` in `backend/.env` and restart. Every request then acts as a built-in admin. Never use it on a public deployment.
 - **Authentication:** send `Authorization: Bearer <token>`. In Swagger, click **Authorize** and use your e-mail as the username.
 - **Format:** JSON, except `POST /auth/token`, which takes form data.
 - **Prices:** Indian rupees (INR), the currency of the training data. Estimates also give `predicted_price_mga`, a reference in Malagasy ariary converted with a daily exchange rate. If the rate service cannot be reached, the last known rate or `INR_TO_MGA_RATE` is used; without either, the MGA price is `null`. [Rates By Exchange Rate API](https://www.exchangerate-api.com).
