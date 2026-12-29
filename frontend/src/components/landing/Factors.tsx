@@ -13,8 +13,8 @@ export default function Factors() {
   return (
     <section id="facteurs" className="band grid gap-x-16 gap-y-8 py-16 md:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div>
-        <h2 className="title">L&apos;année et la puissance pèsent le plus lourd</h2>
-        <p className="mt-4 max-w-[48ch]">
+        <h2 data-reveal="wipe" className="title">L&apos;année et la puissance pèsent le plus lourd</h2>
+        <p data-reveal="rise" className="mt-4 max-w-[48ch]">
           On brouille une information à la fois et on regarde de combien
           l&apos;erreur du modèle augmente. Plus la barre est longue, plus
           l&apos;information compte dans le prix estimé.
@@ -27,6 +27,7 @@ export default function Factors() {
               <span className="font-medium">{label}</span>
               <span className="flex items-center gap-2">
                 <span
+                  data-reveal="grow"
                   className={`h-7 rounded-r ${i < 2 ? "bg-flame" : "bg-asphalt"}`}
                   style={{ width: `${(value / 136.4) * 82}%` }}
                 />
