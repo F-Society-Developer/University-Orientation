@@ -1,22 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import Choices from "@/components/estimate/Choices";
 import Progress from "@/components/estimate/Progress";
 import Result from "@/components/estimate/Result";
 import { TireLoader } from "@/components/Tire";
 import Gauge from "@/components/landing/Gauge";
-import {
-  createEstimate,
-  getBrands,
-  getCar,
-  getModels,
-  getOptions,
-  type CarDetails,
-  type CarOptions,
-  type Estimate,
-} from "@/lib/api";
 import { describeCar, FUELS, GEARBOXES, OWNERS, SELLERS } from "@/lib/car";
+import { useBrands, useCar, useCreateEstimate, useModels, useOptions } from "@/lib/queries";
 import { formatNumber } from "@/lib/site";
 
 const STEPS = ["La voiture", "Le compteur", "La fiche technique", "Le prix"];
@@ -40,44 +31,39 @@ function ordered(labels: Record<string, string>, values: string[]) {
   return [...known, ...values.filter((value) => !(value in labels))];
 }
 
-const messageOf = (error: unknown) => (error instanceof Error ? error.message : "Une erreur est survenue.");
-
 export default function EstimateForm() {
   const [step, setStep] = useState(0);
-  const [catalog, setCatalog] = useState<{ options: CarOptions; brands: string[] } | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  const [error, setError] = useState("");
-  const [sending, setSending] = useState(false);
-
   const [brand, setBrand] = useState("");
-  const [models, setModels] = useState<string[]>([]);
   const [model, setModel] = useState("");
-  const [car, setCar] = useState<CarDetails | null>(null);
-  const [fuel, setFuel] = useState("");
-  const [transmission, setTransmission] = useState("");
-  const [year, setYear] = useState(2015);
+  const [chosenFuel, setFuel] = useState("");
+  const [chosenTransmission, setTransmission] = useState("");
+  const [chosenYear, setYear] = useState<number | null>(null);
   const [km, setKm] = useState(60_000);
   const [owner, setOwner] = useState("First Owner");
   const [seller, setSeller] = useState("Individual");
   const [sheet, setSheet] = useState(EMPTY_SHEET);
-  const [estimate, setEstimate] = useState<Estimate | null>(null);
-
   const heading = useRef<HTMLHeadingElement>(null);
-  const lookup = useRef(0); // ignore les réponses d'un choix déjà remplacé
 
-  useEffect(() => {
-    let active = true;
-    Promise.all([getOptions(), getBrands()]).then(
-      ([options, brands]) => active && setCatalog({ options, brands }),
-      (reason) => active && setError(messageOf(reason)),
-    );
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
+  const optionsQuery = useOptions();
+  const brandsQuery = useBrands();
+  const modelsQuery = useModels(brand);
+  const carQuery = useCar(brand, model);
+  const estimate = useCreateEstimate();
 
-  function goTo(next: number) {
-    setError("");
+  const options = optionsQuery.data;
+  const brands = brandsQuery.data;
+  const models = modelsQuery.data;
+  const car = carQuery.data;
+  const failed = [optionsQuery, brandsQuery, modelsQuery, carQuery].filter((query) => query.isError);
+  const error = failed[0]?.error ?? estimate.error;
+
+  // Sans choix de la personne : la seule valeur possible, ou l'année habituelle du modèle.
+  const only = (values?: string[]) => (values?.length === 1 ? values[0] : "");
+  const fuel = chosenFuel || only(car?.fuels);
+  const transmission = chosenTransmission || only(car?.transmissions);
+  const year = chosenYear ?? Math.round(car?.typical.year ?? 2015);
+
+  function show(next: number) {
     setStep(next);
     // Le titre de l'étape reçoit le focus : lecteurs d'écran et clavier repartent du haut.
     requestAnimationFrame(() => {
@@ -86,91 +72,48 @@ export default function EstimateForm() {
     });
   }
 
-  async function chooseBrand(value: string) {
-    const id = ++lookup.current;
-    setError("");
-    setBrand(value);
-    setModels([]);
-    setModel("");
-    setCar(null);
-    if (!value) return;
-    try {
-      const names = await getModels(value);
-      if (id === lookup.current) setModels(names);
-    } catch (reason) {
-      if (id !== lookup.current) return;
-      setBrand("");
-      setError(messageOf(reason));
-    }
+  function goTo(next: number) {
+    if (estimate.isError) estimate.reset();
+    show(next);
   }
 
-  async function chooseModel(value: string) {
-    const id = ++lookup.current;
-    setError("");
+  function chooseModel(value: string) {
     setModel(value);
-    setCar(null);
-    if (!value) return;
-    try {
-      const details = await getCar(brand, value);
-      if (id !== lookup.current) return;
-      setCar(details);
-      setFuel(details.fuels.length === 1 ? details.fuels[0] : "");
-      setTransmission(details.transmissions.length === 1 ? details.transmissions[0] : "");
-      setYear(Math.round(details.typical.year));
-      setSheet(EMPTY_SHEET);
-    } catch (reason) {
-      if (id !== lookup.current) return;
-      setModel("");
-      setError(messageOf(reason));
-    }
+    setFuel("");
+    setTransmission("");
+    setYear(null);
+    setSheet(EMPTY_SHEET);
   }
 
-  async function submit(event: FormEvent) {
+  function chooseBrand(value: string) {
+    setBrand(value);
+    chooseModel("");
+  }
+
+  function submit(event: FormEvent) {
     event.preventDefault();
     if (step < 2) return goTo(step + 1);
 
-    setError("");
-    setSending(true);
-    try {
-      const technical = Object.fromEntries(
-        Object.entries(sheet)
-          .filter(([, value]) => value !== "")
-          .map(([key, value]) => [key, Number(value)]),
-      );
-      const result = await createEstimate({
-        brand,
-        model,
-        year,
-        km_driven: km,
-        fuel,
-        seller_type: seller,
-        transmission,
-        owner,
-        ...technical,
-      });
-      setEstimate(result);
-      goTo(3);
-    } catch (reason) {
-      setError(messageOf(reason));
-    } finally {
-      setSending(false);
-    }
+    const technical = Object.fromEntries(
+      Object.entries(sheet)
+        .filter(([, value]) => value !== "")
+        .map(([key, value]) => [key, Number(value)]),
+    );
+    estimate.mutate(
+      { brand, model, year, km_driven: km, fuel, seller_type: seller, transmission, owner, ...technical },
+      { onSuccess: () => show(3) },
+    );
   }
 
   function restart() {
-    lookup.current++;
-    setBrand("");
-    setModels([]);
-    setModel("");
-    setCar(null);
+    chooseBrand("");
     setKm(60_000);
     setOwner("First Owner");
     setSeller("Individual");
-    setEstimate(null);
-    goTo(0);
+    estimate.reset();
+    show(0);
   }
 
-  const options = catalog?.options;
   const title = (text: string) => (
     <h1 ref={heading} tabIndex={-1} className="title outline-none!" style={{ boxShadow: "none" }}>
       {text}
@@ -181,15 +124,15 @@ export default function EstimateForm() {
     <div className="mx-auto max-w-[960px]">
       <Progress steps={STEPS} current={step} onSelect={goTo} />
 
-      {step === 3 && estimate ? (
+      {step === 3 && estimate.data ? (
         <div className="mt-10">
           {title("Le prix de votre voiture")}
           <Result
-            key={estimate.id}
-            estimate={estimate}
+            key={estimate.data.id}
+            estimate={estimate.data}
             car={`${brand} ${model}`}
             facts={describeCar({ year, km_driven: km, fuel, transmission, owner })}
-            rare={car !== null && car.listings < 10}
+            rare={car !== undefined && car.listings < 10}
             onEdit={() => goTo(1)}
             onRestart={restart}
           />
@@ -199,19 +142,18 @@ export default function EstimateForm() {
           {step === 0 && (
             <>
               {title("Quelle voiture ?")}
-              {!catalog && !error && <TireLoader text="Chargement des marques…" />}
-              <div hidden={!catalog} className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+              {(optionsQuery.isLoading || brandsQuery.isLoading) && <TireLoader text="Chargement des marques…" />}
+              <div hidden={!options || !brands} className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
                 <label className="font-display text-xl font-bold">
                   Marque
                   <select
                     className="field"
                     value={brand}
                     required
-                    disabled={!catalog}
                     onChange={(event) => chooseBrand(event.target.value)}
                   >
                     <option value="">Choisir une marque</option>
-                    {catalog?.brands.map((name) => <option key={name}>{name}</option>)}
+                    {brands?.map((name) => <option key={name}>{name}</option>)}
                   </select>
                 </label>
                 <label className="font-display text-xl font-bold">
@@ -220,18 +162,18 @@ export default function EstimateForm() {
                     className="field"
                     value={model}
                     required
-                    disabled={models.length === 0}
+                    disabled={!models}
                     onChange={(event) => chooseModel(event.target.value)}
                   >
                     <option value="">
-                      {!brand ? "Choisir d'abord la marque" : models.length ? "Choisir un modèle" : "Chargement…"}
+                      {brand ? "Choisir un modèle" : "Choisir d'abord la marque"}
                     </option>
-                    {models.map((name) => <option key={name}>{name}</option>)}
+                    {models?.map((name) => <option key={name}>{name}</option>)}
                   </select>
                 </label>
               </div>
-              {brand && models.length === 0 && <TireLoader text="Chargement des modèles…" />}
-              {model && !car && <TireLoader text="Chargement de la voiture…" />}
+              {modelsQuery.isLoading && <TireLoader text="Chargement des modèles…" />}
+              {carQuery.isLoading && <TireLoader text="Chargement de la voiture…" />}
               {car && (
                 <div className="mt-8 space-y-8">
                   <Choices legend="Carburant" name="fuel" values={ordered(FUELS, car.fuels)} labels={FUELS} value={fuel} onChange={setFuel} />
@@ -291,9 +233,9 @@ export default function EstimateForm() {
             </>
           )}
 
-          {sending && <TireLoader text="Calcul du prix…" />}
+          {estimate.isPending && <TireLoader text="Calcul du prix…" />}
 
-          {step === 2 && car && !sending && (
+          {step === 2 && car && !estimate.isPending && (
             <>
               {title("La fiche technique")}
               <p className="mt-4 max-w-[60ch] text-lg">
@@ -321,15 +263,12 @@ export default function EstimateForm() {
           <div role="alert">
             {error && (
               <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-l-8 border-flame bg-asphalt px-5 py-4 text-white">
-                <p>{error}</p>
-                {!catalog && (
+                <p>{error.message}</p>
+                {failed.length > 0 && (
                   <button
                     type="button"
                     className="btn btn-light cursor-pointer"
-                    onClick={() => {
-                      setError("");
-                      setAttempt(attempt + 1);
-                    }}
+                    onClick={() => failed.forEach((query) => query.refetch())}
                   >
                     Réessayer
                   </button>
@@ -338,13 +277,13 @@ export default function EstimateForm() {
             )}
           </div>
 
-          <div hidden={sending} className="mt-10 flex flex-wrap gap-4 pl-1">
+          <div hidden={estimate.isPending} className="mt-10 flex flex-wrap gap-4 pl-1">
             {step > 0 && (
               <button type="button" className="btn btn-ghost btn-lg cursor-pointer" onClick={() => goTo(step - 1)}>
                 Retour
               </button>
             )}
-            <button type="submit" disabled={sending || (step === 0 && !car)} className="btn btn-primary btn-lg cursor-pointer disabled:pointer-events-none disabled:opacity-50">
+            <button type="submit" disabled={estimate.isPending || (step === 0 && !car)} className="btn btn-primary btn-lg cursor-pointer disabled:pointer-events-none disabled:opacity-50">
               {step < 2 ? "Continuer" : "Voir le prix"}
             </button>
           </div>
