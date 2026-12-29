@@ -27,7 +27,7 @@ export default function Factors() {
               <span className="font-medium">{label}</span>
               <span className="flex items-center gap-2">
                 <span
-                  className={`h-7 rounded-r ${i < 2 ? "bg-signal" : "bg-asphalt"}`}
+                  className={`h-7 rounded-r ${i < 2 ? "bg-flame" : "bg-asphalt"}`}
                   style={{ width: `${(value / 136.4) * 82}%` }}
                 />
                 <span className="tabular-nums">{value.toFixed(1).replace(".", ",")}</span>
