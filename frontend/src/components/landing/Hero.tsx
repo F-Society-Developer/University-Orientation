@@ -76,7 +76,7 @@ export default function Hero() {
       >
         <Image
           {...SIZE}
-          src="/hero%20skeleton.png"
+          src="/heroskeleton1.png"
           alt=""
           loading="eager"
           draggable={false}
