@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"] *));
+
 @theme inline {
   --font-sans: var(--font-barlow), system-ui, sans-serif;
   --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
@@ -8,10 +10,35 @@
   --color-asphalt: #17181c;
   --color-tarmac: #2b2d33;
   --color-flame: #ee6400;
+
+  /* Changent avec le mode clair ou sombre */
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-panel: var(--panel);
 }
 
 :root {
+  /* Fond, texte, panneaux foncés, gomme des pneus. Le reste du site en dépend. */
+  --paper: light-dark(#fff, #121317);
+  --ink: light-dark(#17181c, #f1f2f4);
+  --panel: light-dark(#17181c, #22242b);
+  --rubber: light-dark(#17181c, #4b4e57);
+  color-scheme: light dark; /* sans JavaScript : réglage de l'appareil */
+}
+
+[data-theme="light"] {
   color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Section orange : texte noir dans les deux modes */
+.on-flame {
+  --paper: #fff;
+  --ink: #17181c;
+  color: var(--ink);
 }
 
 html {
@@ -19,8 +46,8 @@ html {
 }
 
 body {
-  background: #fff;
-  color: var(--color-asphalt);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-sans);
   font-size: 17px;
   line-height: 1.55;
@@ -28,9 +55,9 @@ body {
 
 :focus-visible {
   /* double anneau, visible sur fond clair comme sur fond foncé */
-  outline: 3px solid var(--color-asphalt);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
-  box-shadow: 0 0 0 3px #fff;
+  box-shadow: 0 0 0 3px var(--paper);
 }
 
 /* Bande pleine largeur, contenu limité à 1200 px */
@@ -98,21 +125,32 @@ body {
     translate: 0 1px;
   }
 
+  .btn-primary {
+    color: var(--color-asphalt);
+  }
+
   .btn-primary::before {
     background: var(--color-flame);
   }
 
   .btn-primary::after {
-    background: var(--color-asphalt);
+    background: var(--ink);
   }
 
   .btn-primary:hover,
   .btn-primary:focus-visible {
-    color: #fff;
+    color: var(--paper);
   }
 
   .btn-ghost::before {
-    border: 2px solid var(--color-asphalt);
+    border: 2px solid var(--ink);
+  }
+
+  /* Sur le fond orange qui arrive au survol */
+  .btn-ghost:hover,
+  .btn-ghost:focus-visible,
+  .btn-ghost:has(:checked) {
+    color: var(--color-asphalt);
   }
 
   .btn-ghost::after {
@@ -120,26 +158,26 @@ body {
   }
 
   .btn:has(:focus-visible) {
-    outline: 3px solid var(--color-asphalt);
+    outline: 3px solid var(--ink);
     outline-offset: 5px;
   }
 
   /* Sur fond orange */
   .btn-dark {
-    color: #fff;
+    color: var(--paper);
   }
 
   .btn-dark::before {
-    background: var(--color-asphalt);
+    background: var(--ink);
   }
 
   .btn-dark::after {
-    background: #fff;
+    background: var(--paper);
   }
 
   .btn-dark:hover,
   .btn-dark:focus-visible {
-    color: var(--color-asphalt);
+    color: var(--ink);
   }
 
   /* Sur fond noir */
@@ -163,21 +201,21 @@ body {
     height: 52px;
     margin-top: 0.5rem;
     padding-inline: 1rem;
-    border: 2px solid var(--color-asphalt);
+    border: 2px solid var(--ink);
     border-radius: 5px;
-    background: #fff;
+    background: var(--paper);
     font-family: var(--font-sans);
     font-size: 1.125rem;
     font-weight: 400;
   }
 
   .field::placeholder {
-    color: rgb(23 24 28 / 0.6);
+    color: color-mix(in srgb, var(--ink) 60%, transparent);
   }
 
   .field:disabled {
-    border-color: rgb(23 24 28 / 0.4);
-    color: rgb(23 24 28 / 0.6);
+    border-color: color-mix(in srgb, var(--ink) 40%, transparent);
+    color: color-mix(in srgb, var(--ink) 60%, transparent);
   }
 
   .btn-lg {
@@ -244,6 +282,42 @@ body {
 
 .odometer-roll {
   transition: transform 0.45s cubic-bezier(0.3, 0.9, 0.4, 1);
+}
+
+/* La nuit, le tableau de bord est rétroéclairé */
+[data-theme="dark"] .odometer {
+  box-shadow: 0 0 16px rgb(238 100 0 / 0.45);
+}
+
+[data-theme="dark"] .odometer-cell {
+  background: linear-gradient(#0c0d0f, #40260f 50%, #0c0d0f);
+}
+
+[data-theme="dark"] .odometer-roll {
+  color: #ffd29a;
+  text-shadow:
+    0 0 5px rgb(255 150 50 / 0.95),
+    0 0 12px rgb(238 100 0 / 0.8);
+}
+
+[data-theme="dark"] .dial {
+  filter: drop-shadow(0 0 4px rgb(255 140 40 / 0.9));
+}
+
+[data-theme="dark"] .dial text {
+  fill: #ffd29a;
+}
+
+[data-theme="dark"] .dial line {
+  stroke: #ffd29a;
+}
+
+[data-theme="dark"] .needle {
+  filter: drop-shadow(0 0 5px rgb(255 110 0 / 0.9));
+}
+
+[data-theme="dark"] :is(.odometer-roll, .dial) {
+  animation: lights-on 0.55s linear;
 }
 
 /* Champ posé sur le compteur : invisible, sauf pendant la saisie */
@@ -440,6 +514,11 @@ body {
   background: linear-gradient(100deg, var(--color-flame), #ff9a3d);
 }
 
+/* En mode sombre, la nuit est tombée */
+[data-theme="dark"] .farewell {
+  background: linear-gradient(100deg, #17181c, #5a2600);
+}
+
 @media (min-width: 768px) {
   .farewell.band {
     padding-left: max(116px, calc((100vw - 1200px) / 2));
@@ -453,7 +532,7 @@ body {
 }
 
 .farewell .nav-link {
-  --line: var(--color-asphalt);
+  --line: var(--ink);
 }
 
 .farewell-scene {
@@ -527,6 +606,35 @@ body {
 @keyframes word-up {
   from {
     transform: translateY(110%);
+  }
+}
+
+/* Phares : éteints en mode clair, ils clignotent puis s'allument en mode sombre */
+.headlights {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+[data-theme="dark"] .headlights {
+  opacity: 1;
+  animation: lights-on 0.55s linear;
+}
+
+@keyframes lights-on {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  15%,
+  45% {
+    opacity: 0.8;
+  }
+  55% {
+    opacity: 0.25;
+  }
+  100% {
+    opacity: 1;
   }
 }
 
@@ -677,7 +785,8 @@ body {
   .xray,
   .hero-word > span,
   .wheel img,
-  .tire {
+  .tire,
+  [data-theme="dark"] :is(.headlights, .odometer-roll, .dial) {
     animation: none;
   }
 
