@@ -156,6 +156,30 @@ body {
     color: var(--color-asphalt);
   }
 
+  /* Champs de formulaire */
+  .field {
+    display: block;
+    width: 100%;
+    height: 52px;
+    margin-top: 0.5rem;
+    padding-inline: 1rem;
+    border: 2px solid var(--color-asphalt);
+    border-radius: 5px;
+    background: #fff;
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    font-weight: 400;
+  }
+
+  .field::placeholder {
+    color: rgb(23 24 28 / 0.6);
+  }
+
+  .field:disabled {
+    border-color: rgb(23 24 28 / 0.4);
+    color: rgb(23 24 28 / 0.6);
+  }
+
   .btn-lg {
     min-height: 54px;
     padding-inline: 1.9rem;

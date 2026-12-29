@@ -128,7 +128,8 @@ Predictions only work when the version matching the local model file has status 
 | Method | Path | Description |
 |---|---|---|
 | GET | `/admin/monitoring` | Recorded monitoring runs. |
-| POST | `/admin/monitoring` | Records a run computed elsewhere. Required: `model_version_id`, `environment` (`development`, `staging`, `production`), `period_start`, `period_end`, `sample_count`, `data_drift_detected`, `prediction_drift_detected`. Optional scores and reports. The API does not compute drift itself. |
+| POST | `/admin/monitoring` | Records a run computed elsewhere. Required: `model_version_id`, `environment` (`development`, `staging`, `production`), `period_start`, `period_end`, `sample_count`, `data_drift_detected`, `prediction_drift_detected`. Optional scores and reports. |
+| POST | `/admin/monitoring/run` | Computes drift (Population Stability Index, threshold 0.2) between the training data and recent predictions of the production model. Query: `days` (default 30), `min_samples` (default 50). `409` not enough predictions, `404` no production model. |
 | GET | `/admin/audit-events` | Latest audit events. Query: `limit` (1 to 500, default 100). |
 | GET | `/admin/stats` | User count, prediction counts, average latency and rating, mean absolute error (%) against reported real prices, production model and latest monitoring run. |
 
@@ -139,3 +140,13 @@ Predictions only work when the version matching the local model file has status 
 3. `GET /catalog/brands`, then `GET /catalog/brands/{brand}/models`
 4. `POST /predictions`
 5. `POST /predictions/{id}/feedback`
+
+## Model pipeline
+
+From `backend/`, with the database running:
+
+```bash
+python -m app.ml.pipeline
+```
+
+It checks the raw data, cleans it, trains and evaluates the models, and puts the best one in production if it beats the baseline and is not more than 10 % worse than the current one (`--force` skips this check). Logs are written to `backend/logs/pipeline.log`. Restart the API afterwards.

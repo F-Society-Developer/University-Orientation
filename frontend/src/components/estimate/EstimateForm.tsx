@@ -46,8 +46,6 @@ const TECHNICAL = [
 ] as const;
 
 const EMPTY_SHEET = { engine: "", max_power: "", mileage: "", seats: "" };
-const FIELD =
-  "mt-2 block h-13 w-full rounded-[5px] border-2 border-asphalt bg-white px-4 text-lg disabled:border-asphalt/40 disabled:text-asphalt/60";
 
 /** Valeurs connues dans l'ordre d'affichage voulu, puis les éventuelles nouvelles. */
 function ordered(labels: Record<string, string>, values: string[]) {
@@ -224,7 +222,7 @@ export default function EstimateForm() {
                 <label className="font-display text-xl font-bold">
                   Marque
                   <select
-                    className={`${FIELD} font-sans font-normal`}
+                    className="field"
                     value={brand}
                     required
                     disabled={!catalog}
@@ -237,7 +235,7 @@ export default function EstimateForm() {
                 <label className="font-display text-xl font-bold">
                   Modèle
                   <select
-                    className={`${FIELD} font-sans font-normal`}
+                    className="field"
                     value={model}
                     required
                     disabled={models.length === 0}
@@ -323,7 +321,7 @@ export default function EstimateForm() {
                       {...limits}
                       type="number"
                       inputMode="decimal"
-                      className={`${FIELD} font-sans font-normal placeholder:text-asphalt/60`}
+                      className="field"
                       placeholder={String(Math.round(car.typical[key] * 10) / 10).replace(".", ",")}
                       value={sheet[key]}
                       onChange={(event) => setSheet({ ...sheet, [key]: event.target.value })}
