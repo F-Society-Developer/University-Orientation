@@ -74,4 +74,4 @@ app.include_router(model_info_router)
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "available"}
