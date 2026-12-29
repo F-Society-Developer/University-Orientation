@@ -47,7 +47,7 @@ export default function History() {
       )}
 
       {items && items.length > 0 && (
-        <ul className="cascade mt-8 border-t-4 border-asphalt">
+        <ul className="cascade mt-8 border-t-4 border-ink">
           {items.map((item) => (
             <HistoryItem key={item.id} estimate={item} />
           ))}
@@ -55,7 +55,7 @@ export default function History() {
       )}
 
       <div role="alert">
-        {error && <p className="mt-8 border-l-8 border-flame bg-asphalt px-5 py-4 text-white">{error.message}</p>}
+        {error && <p className="mt-8 border-l-8 border-flame bg-panel px-5 py-4 text-white">{error.message}</p>}
       </div>
 
       {history.isLoadingError && (
