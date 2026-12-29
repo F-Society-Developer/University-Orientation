@@ -9,9 +9,9 @@ export default function Questions() {
   return (
     <section id="questions" className="band grid gap-x-16 gap-y-8 py-16 md:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <h2 data-reveal="wipe" className="title">À savoir avant de se fier au prix</h2>
-      <div className="border-b-2 border-asphalt">
+      <div className="border-b-2 border-ink">
         {QUESTIONS.map(([question, answer], i) => (
-          <details key={question} data-reveal="rise" open={i === 0} className="group border-t-2 border-asphalt">
+          <details key={question} data-reveal="rise" open={i === 0} className="group border-t-2 border-ink">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold">
               {question}
               <span aria-hidden className="text-3xl leading-none text-flame group-open:rotate-45">+</span>
