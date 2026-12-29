@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import TopCar from "@/components/landing/TopCar";
 
 const STOPS = [
   ["essai", "Essayer"],
@@ -18,7 +19,7 @@ const LANE = 10; // distance entre la ligne centrale et le milieu d'une voie
 const at = (step: number) => 0.1 + (step / STOPS.length) * 0.84;
 
 /** Tracé de la route : position horizontale et inclinaison (degrés) à une hauteur donnée. */
-function bend(share: number, height: number) {
+export function bend(share: number, height: number) {
   const curve = (t: number) =>
     WIDTH / 2 + BEND * (0.78 * Math.sin(15 * t + 0.4) + 0.22 * Math.sin(31 * t + 2));
   const slope = (curve(share + 0.001) - curve(share - 0.001)) / (0.002 * height);
@@ -26,8 +27,9 @@ function bend(share: number, height: number) {
 }
 
 function roadPath(height: number) {
-  const points = Array.from({ length: 121 }, (_, i) => {
-    const share = i / 120;
+  // Déborde un peu en haut et en bas : le SVG coupe net au bord des sections.
+  const points = Array.from({ length: 129 }, (_, i) => {
+    const share = (i - 4) / 120;
     return `${bend(share, height).x.toFixed(1)} ${(share * height).toFixed(1)}`;
   });
   return `M${points.join("L")}`;
@@ -133,17 +135,7 @@ export default function Road() {
             </a>
           );
         })}
-        <svg ref={car} viewBox="0 0 44 88" aria-hidden className="road-car">
-        <path d="M7 14h-3v13h3zM40 14h-3v13h3zM7 60h-3v15h3zM40 60h-3v15h3z" fill="#0c0d0f" />
-        <path d="M22 2Q35 2 37 12L38 30Q36 40 38 54L39 74Q38 84 30 85H14Q6 84 5 74L6 54Q8 40 6 30L7 12Q9 2 22 2Z" fill="var(--color-flame)" />
-        <path d="M6 34L1 37L6 39ZM38 34L43 37L38 39Z" fill="var(--color-flame)" />
-        <path d="M9 9Q12 5 16 5L13 12ZM35 9Q32 5 28 5L31 12Z" fill="#fff6d6" />
-        <path d="M15 16L18 27M29 16L26 27" stroke="#8f3a00" strokeWidth="2" />
-        <path d="M10 36Q22 28 34 36L31 45Q22 41 13 45Z" fill="#13242f" />
-        <path d="M13 47Q22 44 31 47V62Q22 65 13 62Z" fill="#17181c" />
-        <path d="M13 65Q22 68 31 65L33 72Q22 76 11 72Z" fill="#13242f" />
-        <path d="M4 79H40V84H4Z" fill="#17181c" />
-        </svg>
+        <TopCar ref={car} className="road-car" />
       </div>
     </nav>
   );
