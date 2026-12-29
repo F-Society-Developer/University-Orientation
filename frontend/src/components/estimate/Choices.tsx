@@ -1,15 +1,7 @@
-type Props = {
-  legend: string;
-  name: string;
-  values: readonly string[];
-  labels?: Record<string, string>;
-  value: string;
-  required?: boolean;
-  onChange: (value: string) => void;
-};
+import type { ChoicesProps } from "@/types/components";
 
 /** Choix unique présenté en boutons inclinés. */
-export default function Choices({ legend, name, values, labels, value, required = true, onChange }: Props) {
+export default function Choices({ legend, name, values, labels, value, required = true, onChange }: ChoicesProps) {
   return (
     <fieldset>
       <legend className="mb-3 font-display text-xl font-bold">{legend}</legend>
