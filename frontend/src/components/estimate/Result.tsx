@@ -1,21 +1,12 @@
 import FeedbackForm from "@/components/estimate/FeedbackForm";
-import type { Estimate } from "@/lib/api";
 import { thousands } from "@/lib/car";
+import type { ResultProps } from "@/types/components";
 
 // Écart constaté sur les annonces de test : 8 prix sur 10 sont dans cette fourchette.
 const LOW = 0.78;
 const HIGH = 1.27;
 
-type Props = {
-  estimate: Estimate;
-  car: string;
-  facts: string;
-  rare: boolean;
-  onEdit: () => void;
-  onRestart: () => void;
-};
-
-export default function Result({ estimate, car, facts, rare, onEdit, onRestart }: Props) {
+export default function Result({ estimate, car, facts, rare, onEdit, onRestart }: ResultProps) {
   const price = Number(estimate.predicted_price);
 
   return (
