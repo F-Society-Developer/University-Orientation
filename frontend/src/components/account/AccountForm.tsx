@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Tire from "@/components/Tire";
-import { ApiError, getAccount, login, register, resendCode, verifyEmail } from "@/lib/api";
+import { ApiError } from "@/lib/api";
+import { useAccount, useLogin, useRegister, useResendCode, useVerifyEmail } from "@/lib/queries";
 import { ESTIMATE_PATH, LOGIN_PATH, REGISTER_PATH } from "@/lib/site";
 
 const LABEL = "block font-display text-xl font-bold";
@@ -20,32 +21,28 @@ export default function AccountForm({ mode }: { mode: "login" | "register" }) {
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
   const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
 
-  // Déjà connecté : rien à faire ici.
-  useEffect(() => {
-    getAccount().then(
-      (account) => account && router.replace(ESTIMATE_PATH),
-      () => {},
-    );
-  }, [router]);
+  const { data: account } = useAccount();
+  const signIn = useLogin();
+  const signUp = useRegister();
+  const verify = useVerifyEmail();
+  const resend = useResendCode();
+  const busy = [signIn, signUp, verify, resend].some((action) => action.isPending);
 
-  /** Une action à la fois ; l'erreur éventuelle s'affiche sous le formulaire. */
-  async function run(action: () => Promise<void>) {
-    setBusy(true);
+  // Connecté, à l'instant ou avant d'arriver ici : place au formulaire d'estimation.
+  useEffect(() => {
+    if (account) router.replace(ESTIMATE_PATH);
+  }, [account, router]);
+
+  function clearMessages() {
     setError("");
     setNotice("");
-    try {
-      await action();
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Une erreur est survenue.");
-    } finally {
-      setBusy(false);
-    }
   }
+
+  const onError = (reason: Error) => setError(reason.message);
 
   function showCode(message: string) {
     setCode("");
@@ -54,38 +51,47 @@ export default function AccountForm({ mode }: { mode: "login" | "register" }) {
     requestAnimationFrame(() => heading.current?.focus());
   }
 
-  async function enter() {
-    await login(email, password);
-    router.push(ESTIMATE_PATH);
+  function enter() {
+    signIn.mutate(
+      { email, password },
+      {
+        onError: (reason) => {
+          const unverified = reason instanceof ApiError && reason.status === 403 && reason.message.includes("non vérifiée");
+          if (unverified) showCode("Votre adresse n'est pas encore vérifiée. Entrez le code reçu, ou demandez-en un nouveau.");
+          else onError(reason);
+        },
+      },
+    );
+  }
+
+  function createAccount() {
+    signUp.mutate(
+      { email, password, first_name: firstName.trim() || undefined, last_name: lastName.trim() || undefined },
+      {
+        onSuccess: () => showCode("Le code vient de partir par e-mail. Pensez à regarder dans les courriers indésirables."),
+        onError: (reason) => {
+          // Compte créé, mais le serveur n'a pas réussi à envoyer le code.
+          const unsent = reason instanceof ApiError && reason.status === 503;
+          if (unsent) showCode("Votre compte est créé, mais l'e-mail n'est pas parti. Demandez un nouveau code dans une minute.");
+          else onError(reason);
+        },
+      },
+    );
   }
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    run(async () => {
-      if (askCode) {
-        await verifyEmail(email, code);
-        return enter();
-      }
-      try {
-        if (mode === "login") return await enter();
-        await register({
-          email,
-          password,
-          first_name: firstName.trim() || undefined,
-          last_name: lastName.trim() || undefined,
-        });
-        showCode("Le code vient de partir par e-mail. Pensez à regarder dans les courriers indésirables.");
-      } catch (reason) {
-        if (!(reason instanceof ApiError)) throw reason;
-        // Compte créé, mais le serveur n'a pas réussi à envoyer le code.
-        if (mode === "register" && reason.status === 503) {
-          return showCode("Votre compte est créé, mais l'e-mail n'est pas parti. Demandez un nouveau code dans une minute.");
-        }
-        if (mode === "login" && reason.status === 403 && reason.message.includes("non vérifiée")) {
-          return showCode("Votre adresse n'est pas encore vérifiée. Entrez le code reçu, ou demandez-en un nouveau.");
-        }
-        throw reason;
-      }
+    clearMessages();
+    if (askCode) verify.mutate({ email, otp: code }, { onSuccess: enter, onError });
+    else if (mode === "login") enter();
+    else createAccount();
+  }
+
+  function sendNewCode() {
+    clearMessages();
+    resend.mutate(email, {
+      onSuccess: () => setNotice("Un nouveau code est envoyé. Pensez à regarder dans les courriers indésirables."),
+      onError,
     });
   }
 
@@ -180,12 +186,7 @@ export default function AccountForm({ mode }: { mode: "login" | "register" }) {
             type="button"
             disabled={busy}
             className={TEXT_BUTTON}
-            onClick={() =>
-              run(async () => {
-                await resendCode(email);
-                setNotice("Un nouveau code est envoyé. Pensez à regarder dans les courriers indésirables.");
-              })
-            }
+            onClick={sendNewCode}
           >
             Recevoir un nouveau code
           </button>
@@ -194,8 +195,7 @@ export default function AccountForm({ mode }: { mode: "login" | "register" }) {
             className={TEXT_BUTTON}
             onClick={() => {
               setAskCode(false);
-              setError("");
-              setNotice("");
+              clearMessages();
             }}
           >
             Changer d&apos;adresse
