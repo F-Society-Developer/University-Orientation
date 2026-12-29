@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LOGIN_PATH, REGISTER_PATH, SITE_NAME } from "@/lib/site";
 
 const LINKS = [
+  ["#essai", "Essayer"],
   ["#etapes", "Comment ça marche"],
   ["#fiabilite", "Fiabilité"],
   ["#questions", "Questions"],
@@ -9,7 +10,7 @@ const LINKS = [
 
 export default function Header() {
   return (
-    <header className="band flex items-center gap-x-6 bg-sun py-3 whitespace-nowrap">
+    <header className="band flex items-center gap-x-6 bg-white py-3 whitespace-nowrap">
       <Link href="/" className="mr-auto font-display text-2xl font-bold">
         {SITE_NAME}
       </Link>
