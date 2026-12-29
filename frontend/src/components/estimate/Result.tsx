@@ -115,7 +115,7 @@ function FeedbackForm({ id }: { id: string }) {
               step={1}
               value={actual}
               onChange={(event) => setActual(event.target.value)}
-              className="mt-2 block h-13 w-full rounded-[5px] border-2 border-asphalt bg-white px-4 font-sans text-lg font-normal"
+              className="field"
             />
           </label>
           <p role="alert" className="font-semibold empty:hidden">{error}</p>
