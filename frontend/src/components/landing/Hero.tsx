@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type PointerEvent } from "react";
+import { HeadlightBeam, Headlights } from "@/components/landing/Headlights";
 import { ESTIMATE_PATH, REGISTER_PATH, SITE_NAME } from "@/lib/site";
 
 const SIZE = { width: 1774, height: 887, sizes: "(min-width: 1200px) 1150px, 100vw" };
@@ -52,7 +53,7 @@ export default function Hero() {
   }
 
   return (
-    <section className="hero flex flex-col items-center overflow-hidden bg-white px-5 pt-6 pb-10 text-center md:min-h-[calc(100svh-70px)] md:justify-center md:pt-2">
+    <section className="hero flex flex-col items-center overflow-hidden bg-paper px-5 pt-6 pb-10 text-center md:min-h-[calc(100svh-70px)] md:justify-center md:pt-2">
       <h1 className="hero-name font-display font-bold text-flame uppercase">
         {SITE_NAME.split(" ").map((word, i) => (
           <Fragment key={word}>
@@ -74,6 +75,7 @@ export default function Hero() {
         onPointerLeave={() => setActive(false)}
         onPointerCancel={() => setActive(false)}
       >
+        <HeadlightBeam />
         <Image
           {...SIZE}
           src="/heroskeleton1.png"
@@ -97,6 +99,7 @@ export default function Hero() {
               <Image {...SIZE} src="/hero.png" alt="" loading="eager" draggable={false} className="h-full w-full" />
             </div>
           ))}
+          <Headlights />
         </div>
       </div>
 
