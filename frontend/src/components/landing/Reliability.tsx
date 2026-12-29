@@ -5,7 +5,7 @@ const RESULTS: [string, number, string][] = [
 
 export default function Reliability() {
   return (
-    <section id="fiabilite" className="band bg-asphalt py-16 text-white md:py-24">
+    <section id="fiabilite" className="band bg-panel py-16 text-white md:py-24">
       <div className="grid gap-x-16 gap-y-10 lg:grid-cols-2">
         <div>
           <p data-reveal="wipe" className="font-display text-[clamp(5rem,13vw,10rem)] leading-[0.85] font-bold text-flame">
