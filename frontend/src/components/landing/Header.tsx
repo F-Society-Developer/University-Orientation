@@ -2,10 +2,10 @@ import Link from "next/link";
 import { LOGIN_PATH, REGISTER_PATH, SITE_NAME } from "@/lib/site";
 
 const LINKS = [
-  ["#essai", "Essayer"],
-  ["#etapes", "Comment ça marche"],
-  ["#fiabilite", "Fiabilité"],
-  ["#questions", "Questions"],
+  ["/#essai", "Essayer"],
+  ["/#etapes", "Comment ça marche"],
+  ["/#fiabilite", "Fiabilité"],
+  ["/#questions", "Questions"],
 ];
 
 export default function Header() {
