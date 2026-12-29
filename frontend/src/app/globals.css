@@ -54,6 +54,98 @@ body {
   cursor: pointer;
 }
 
+/* Dans une couche, pour que les classes Tailwind gardent la priorité */
+@layer components {
+  /* Boutons inclinés ; au survol, une couleur balaie le fond de gauche à droite */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    min-height: 46px;
+    padding: 0.5rem 1.2rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color 0.25s;
+  }
+
+  .btn::before,
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 5px;
+    transform: skewX(-14deg);
+  }
+
+  .btn::after {
+    transform: skewX(-14deg) scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .btn:hover::after,
+  .btn:focus-visible::after {
+    transform: skewX(-14deg) scaleX(1);
+  }
+
+  .btn:active {
+    translate: 0 1px;
+  }
+
+  .btn-primary::before {
+    background: var(--color-flame);
+  }
+
+  .btn-primary::after {
+    background: var(--color-asphalt);
+  }
+
+  .btn-primary:hover,
+  .btn-primary:focus-visible {
+    color: #fff;
+  }
+
+  .btn-ghost::before {
+    border: 2px solid var(--color-asphalt);
+  }
+
+  .btn-ghost::after {
+    background: var(--color-flame);
+  }
+
+  .btn-lg {
+    min-height: 54px;
+    padding-inline: 1.9rem;
+    font-size: 1.125rem;
+  }
+
+  .btn svg {
+    width: 1.1em;
+    transition: translate 0.25s;
+  }
+
+  .btn:hover svg {
+    translate: 5px 0;
+  }
+
+  /* Liens du menu : trait orange qui se dessine au survol */
+  .nav-link {
+    padding-block: 0.5rem;
+    background: linear-gradient(var(--color-flame), var(--color-flame)) no-repeat left
+      calc(100% - 4px) / 0 3px;
+    transition: background-size 0.25s;
+  }
+
+  .nav-link:hover,
+  .nav-link:focus-visible {
+    background-size: 100% 3px;
+  }
+}
+
 /* Hero : un cercle autour du pointeur efface la carrosserie et montre le squelette */
 @property --reveal {
   syntax: "<length>";
@@ -161,6 +253,13 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .xray {
+    transition: none;
+  }
+
+  .btn,
+  .btn::after,
+  .btn svg,
+  .nav-link {
     transition: none;
   }
 
