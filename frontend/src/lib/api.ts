@@ -34,8 +34,13 @@ export type EstimateRequest = {
 /** Les montants arrivent sous forme de texte (décimaux exacts). */
 export type Estimate = {
   id: string;
-  predicted_price: string;
+  input_snapshot: EstimateRequest;
+  /** null si le calcul a échoué. */
+  predicted_price: string | null;
   predicted_price_mga: string | null;
+  feedback_rating: number | null;
+  actual_price: string | null;
+  created_at: string;
 };
 
 export type Feedback = { rating?: number; actual_price?: number; comment?: string };
@@ -82,6 +87,9 @@ export const getModels = (brand: string) => call<string[]>(brandPath(brand));
 export const getCar = (brand: string, model: string) =>
   call<CarDetails>(`${brandPath(brand)}/${encodeURIComponent(model)}`);
 export const createEstimate = (data: EstimateRequest) => call<Estimate>("/predictions", data);
+/** Estimations du compte connecté, de la plus récente à la plus ancienne. */
+export const getHistory = (limit: number, offset: number) =>
+  call<Estimate[]>(`/predictions?limit=${limit}&offset=${offset}`);
 export const sendFeedback = (id: string, data: Feedback) =>
   call<Estimate>(`/predictions/${id}/feedback`, data);
 
