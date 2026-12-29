@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Tire from "@/components/Tire";
 import Choices from "@/components/estimate/Choices";
-import { useSendFeedback } from "@/lib/queries";
+import { useSendFeedback } from "@/hooks/useEstimates";
 
 const RATINGS = ["1", "2", "3", "4", "5"];
 
