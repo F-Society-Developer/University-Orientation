@@ -1,3 +1,4 @@
+import Reveals from "@/components/Reveals";
 import Demo from "@/components/landing/Demo";
 import Factors from "@/components/landing/Factors";
 import Footer from "@/components/landing/Footer";
@@ -24,6 +25,7 @@ export default function Home() {
         </div>
       </main>
       <Footer />
+      <Reveals />
     </>
   );
 }
