@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { LOGIN_PATH, REGISTER_PATH, SITE_NAME } from "@/lib/site";
+import AccountLinks from "@/components/account/AccountLinks";
+import { SITE_NAME } from "@/lib/site";
 
 const LINKS = [
   ["/#essai", "Essayer"],
@@ -21,18 +22,7 @@ export default function Header() {
           </a>
         ))}
       </nav>
-      <Link
-        href={LOGIN_PATH}
-        className="btn btn-ghost max-sm:hidden"
-      >
-        Se connecter
-      </Link>
-      <Link
-        href={REGISTER_PATH}
-        className="btn btn-primary"
-      >
-        Créer un compte
-      </Link>
+      <AccountLinks />
     </header>
   );
 }
