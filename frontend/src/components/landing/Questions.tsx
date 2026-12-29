@@ -14,7 +14,7 @@ export default function Questions() {
           <details key={question} open={i === 0} className="group border-t-2 border-asphalt">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold">
               {question}
-              <span aria-hidden className="text-2xl leading-none group-open:rotate-45">+</span>
+              <span aria-hidden className="text-3xl leading-none text-flame group-open:rotate-45">+</span>
             </summary>
             <p className="max-w-[62ch] pb-5">{answer}</p>
           </details>
