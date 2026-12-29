@@ -88,6 +88,7 @@ pip-log.txt
 pip-delete-this-directory.txt
 
 # ----- Autres fichiers temporaires -----
+logfile
 *.tmp
 *.temp
 *.bak
