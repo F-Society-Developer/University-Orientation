@@ -5,6 +5,7 @@ import Header from "@/components/landing/Header";
 import Hero from "@/components/landing/Hero";
 import Questions from "@/components/landing/Questions";
 import Reliability from "@/components/landing/Reliability";
+import Road from "@/components/landing/Road";
 import Steps from "@/components/landing/Steps";
 
 export default function Home() {
@@ -13,11 +14,14 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
-        <Demo />
-        <Steps />
-        <Factors />
-        <Reliability />
-        <Questions />
+        <div className="road-zone">
+          <Road />
+          <Demo />
+          <Steps />
+          <Factors />
+          <Reliability />
+          <Questions />
+        </div>
       </main>
       <Footer />
     </>
