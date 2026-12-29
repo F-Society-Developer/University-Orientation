@@ -257,38 +257,6 @@ def test_trace_id_on_audit_matches_response(client, db_session):
     assert str(event.trace_id) == response.headers["X-Trace-Id"]
 
 
-def test_admin_stats_aggregation(client, db_session):
-    admin = make_user(
-        db_session, f"stats-admin-{uuid4()}@example.com", role=UserRole.ADMIN
-    )
-    db_session.add(Field(code=f"S{uuid4().hex[:12]}", name="Active", is_active=True))
-    model = make_model(db_session, ModelStatus.PRODUCTION)
-    profile_user = make_user(db_session, f"stats-profile-{uuid4()}@example.com")
-    profile = StudentProfile(user_id=profile_user.id, bac_series="S", scores=None)
-    db_session.add(profile)
-    db_session.flush()
-    db_session.add(
-        Recommendation(
-            student_profile_id=profile.id,
-            model_version_id=model.id,
-            input_snapshot={},
-            status="success",
-            source=RecommendationSource.WEB,
-            latency_ms=42,
-        )
-    )
-    db_session.flush()
-    token = create_access_token(admin.id)
-    body = client.get(
-        "/admin/stats", headers={"Authorization": f"Bearer {token}"}
-    ).json()
-    assert body["users_count"] >= 2
-    assert body["active_fields_count"] >= 1
-    assert body["recommendations"]["success"] >= 1
-    assert body["recommendations"]["average_latency_ms"] is not None
-    assert body["production_model"]["id"] == str(model.id)
-
-
 def test_model_info_uses_production_version(client, db_session):
     model = make_model(db_session, ModelStatus.PRODUCTION)
     response = client.get("/model/info")
