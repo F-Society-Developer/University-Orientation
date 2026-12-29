@@ -12,12 +12,11 @@ npm run dev        # http://localhost:3000
 ```
 
 Le formulaire `/estimer` appelle le backend, attendu sur `http://127.0.0.1:8000`.
-Réglages dans `frontend/.env.local` (jamais dans git) :
+Réglages dans `frontend/.env.local` (jamais dans git), à créer depuis l'exemple puis
+à compléter :
 
-```
-API_URL=http://127.0.0.1:8000
-GUEST_EMAIL=visiteur@example.com
-GUEST_PASSWORD=...
+```bash
+cp .env.example .env.local
 ```
 
 `GUEST_*` est le compte partagé utilisé par « Essayer sans compte ». C'est un compte
