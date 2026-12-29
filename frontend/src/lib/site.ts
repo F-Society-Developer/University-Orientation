@@ -1,5 +1,7 @@
 export const SITE_NAME = "Fast and Curious";
 
+export const CREDITS = "f-society - 2026 - Tous droits réservés";
+
 // Estimation sans compte.
 export const ESTIMATE_PATH = "/estimer";
 
