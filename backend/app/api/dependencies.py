@@ -2,7 +2,7 @@ from collections.abc import Generator
 
 import jwt
 from fastapi import Depends, HTTPException
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from app.db.session import SessionLocal
@@ -11,7 +11,7 @@ from app.models.user import User
 from app.repositories.user_repository import get_user_by_id
 from app.services.token_service import decode_access_token
 
-security = HTTPBearer(auto_error=False)
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/token", auto_error=False)
 
 
 def get_db() -> Generator[Session]:
@@ -24,18 +24,18 @@ def get_db() -> Generator[Session]:
 
 
 def get_current_user(
-    credentials: HTTPAuthorizationCredentials | None = Depends(security),
+    token: str | None = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
 ) -> User:
 
-    if credentials is None:
+    if token is None:
         raise HTTPException(
             status_code=401,
             detail="Authentification requise.",
         )
 
     try:
-        user_id = decode_access_token(credentials.credentials)
+        user_id = decode_access_token(token)
 
     except (
         jwt.InvalidTokenError,
