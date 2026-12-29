@@ -1,4 +1,5 @@
 import { formatNumber } from "@/lib/site";
+import type { EstimateRequest } from "@/types/api";
 
 // Libellés français des valeurs du modèle.
 export const FUELS: Record<string, string> = { Petrol: "Essence", Diesel: "Diesel", CNG: "Gaz (CNG)", LPG: "Gaz (LPG)" };
@@ -16,10 +17,14 @@ export const OWNERS: Record<string, string> = {
   "Test Drive Car": "Voiture d'essai",
 };
 
-type Car = { year: number; km_driven: number; fuel: string; transmission: string; owner: string };
+/** Valeurs connues dans l'ordre d'affichage voulu, puis les éventuelles nouvelles. */
+export function ordered(labels: Record<string, string>, values: string[]) {
+  const known = Object.keys(labels).filter((key) => values.includes(key));
+  return [...known, ...values.filter((value) => !(value in labels))];
+}
 
 /** "2017, 45 000 km, Diesel, boîte manuelle, 1re main" */
-export function describeCar(car: Car) {
+export function describeCar(car: Pick<EstimateRequest, "year" | "km_driven" | "fuel" | "transmission" | "owner">) {
   return [
     car.year,
     `${formatNumber(car.km_driven)} km`,
