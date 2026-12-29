@@ -315,6 +315,50 @@ body {
   pointer-events: none;
 }
 
+/* Pied de page : la route se sépare en deux, au soleil couchant */
+.farewell {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: max(100svh, 640px);
+  overflow: hidden;
+  background: linear-gradient(100deg, var(--color-flame), #ff9a3d);
+}
+
+@media (min-width: 768px) {
+  .farewell.band {
+    padding-left: max(116px, calc((100vw - 1200px) / 2));
+  }
+}
+
+.farewell-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.farewell-car {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  visibility: hidden;
+}
+
+.farewell-sign {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 2px 14px;
+  border: 2px solid var(--color-asphalt);
+  border-radius: 5px;
+  background: #fff;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
 /* Hero : un cercle autour du pointeur efface la carrosserie et montre le squelette */
 @property --reveal {
   syntax: "<length>";
