@@ -608,6 +608,63 @@ body {
   mask-image: radial-gradient(var(--spot), #000 88%, transparent 100%);
 }
 
+/* Apparition à l'arrivée sur une page ; au défilement, voir Reveals.tsx */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise,
+    .cascade > * {
+      animation: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .wipe {
+      animation: wipe 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    /* La voiture se gare dans le panneau des pages de compte */
+    .park {
+      animation: park 1.3s cubic-bezier(0.15, 0.6, 0.25, 1) 0.2s backwards;
+    }
+
+    .cascade > :nth-child(2) {
+      animation-delay: 0.08s;
+    }
+
+    .cascade > :nth-child(3) {
+      animation-delay: 0.16s;
+    }
+
+    .cascade > :nth-child(4) {
+      animation-delay: 0.24s;
+    }
+
+    .cascade > :nth-child(n + 5) {
+      animation-delay: 0.32s;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% 0% -20% 0);
+  }
+}
+
+@keyframes park {
+  from {
+    transform: translateX(115%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .xray {
     transition: none;
