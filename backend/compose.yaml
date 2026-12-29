@@ -12,7 +12,7 @@ services:
       - 127.0.0.1:8000:8000
     volumes:
       - ./app:/app/app
-      - ./logs:/app/logs
+      - logs:/app/logs
       - ./migrations:/app/migrations
     env_file:
       - path: .env
