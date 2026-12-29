@@ -9,18 +9,31 @@ const STEPS = [
 
 export default function Steps() {
   return (
+<<<<<<< HEAD
     <section id="etapes" className="band bg-flame py-16 md:py-24">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <h2 className="title max-w-[18ch]">Une estimation complète en trois étapes</h2>
         <Link href={REGISTER_PATH} className="btn btn-dark btn-lg">
+=======
+    <section id="etapes" className="band bg-asphalt py-16 text-white md:py-24">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <h2 className="title max-w-[18ch]">Une estimation complète en trois étapes</h2>
+        <Link href={REGISTER_PATH} className="rounded-md bg-sun px-5 py-3 font-semibold text-asphalt hover:bg-white">
+>>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
           Estimer ma voiture
         </Link>
       </div>
       <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
         {STEPS.map(([title, text]) => (
+<<<<<<< HEAD
           <li key={title} className="border-t-4 border-asphalt pt-4">
             <h3 className="font-display text-2xl font-bold">{title}</h3>
             <p className="mt-2">{text}</p>
+=======
+          <li key={title} className="border-t-2 border-sun pt-4">
+            <h3 className="font-display text-2xl font-bold">{title}</h3>
+            <p className="mt-2 text-white/80">{text}</p>
+>>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
           </li>
         ))}
       </ol>

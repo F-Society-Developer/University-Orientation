@@ -1,12 +1,20 @@
+<<<<<<< HEAD
 from decimal import Decimal
 from uuid import uuid4
 
 import pytest
+=======
+from uuid import uuid4
+
+>>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
 from sqlalchemy import select
 
 from app.models.audit_event import AuditEvent
 from app.models.enums import UserRole
+<<<<<<< HEAD
 from app.services import prediction_service
+=======
+>>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
 from app.services.token_service import create_access_token
 from tests.test_backend_integration import make_user
 
@@ -22,6 +30,7 @@ CAR = {
 }
 
 
+<<<<<<< HEAD
 @pytest.fixture(autouse=True)
 def fixed_rate(monkeypatch):
     """No network in tests."""
@@ -30,6 +39,8 @@ def fixed_rate(monkeypatch):
     )
 
 
+=======
+>>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
 def headers(user):
     return {"Authorization": f"Bearer {create_access_token(user.id)}"}
 
@@ -57,11 +68,15 @@ def test_predict_history_feedback_and_stats(client, db_session):
     created = client.post("/predictions", json=CAR, headers=headers(user))
     assert created.status_code == 201, created.text
     body = created.json()
+<<<<<<< HEAD
     assert body["currency"] == "INR"
     assert float(body["predicted_price_mga"]) == pytest.approx(
         float(body["predicted_price"]) * 50
     )
     assert float(body["exchange_rate"]) == 50
+=======
+    assert float(body["predicted_price"]) > 0
+>>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
     assert body["input_snapshot"]["engine"] > 0
     assert db_session.scalar(
         select(AuditEvent).where(AuditEvent.event_type == "PREDICTION_CREATED")

@@ -11,7 +11,11 @@ const FACTORS: [string, number][] = [
 
 export default function Factors() {
   return (
+<<<<<<< HEAD
     <section id="facteurs" className="band grid gap-x-16 gap-y-8 py-16 md:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+=======
+    <section className="band grid gap-x-16 gap-y-8 py-16 md:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+>>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
       <div>
         <h2 className="title">L&apos;année et la puissance pèsent le plus lourd</h2>
         <p className="mt-4 max-w-[48ch]">
@@ -27,7 +31,11 @@ export default function Factors() {
               <span className="font-medium">{label}</span>
               <span className="flex items-center gap-2">
                 <span
+<<<<<<< HEAD
                   className={`h-7 rounded-r ${i < 2 ? "bg-flame" : "bg-asphalt"}`}
+=======
+                  className={`h-7 rounded-r ${i < 2 ? "bg-signal" : "bg-asphalt"}`}
+>>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
                   style={{ width: `${(value / 136.4) * 82}%` }}
                 />
                 <span className="tabular-nums">{value.toFixed(1).replace(".", ",")}</span>

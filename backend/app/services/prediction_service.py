@@ -17,10 +17,13 @@ from app.repositories.model_version_repository import get_model_version_by_versi
 from app.repositories.prediction_repository import get_prediction_for_user
 from app.schemas.prediction import PredictionFeedbackRequest, PredictionRequest
 from app.services.audit_event_service import record_audit_event
+<<<<<<< HEAD
 from app.services.exchange_rate_service import (
     ExchangeRateUnavailableError,
     get_inr_to_mga_rate,
 )
+=======
+>>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
 
 logger = logging.getLogger(__name__)
 
@@ -64,12 +67,16 @@ def create_prediction(
         raise car_model.ModelUnavailableError("Aucun modèle en production.")
 
     features = car_model.complete_features(data.model_dump())
+<<<<<<< HEAD
     try:
         rate = get_inr_to_mga_rate()
     except ExchangeRateUnavailableError:
         rate = None  # the INR price does not depend on it
     prediction = Prediction(
         exchange_rate=rate,
+=======
+    prediction = Prediction(
+>>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
         user_id=current_user.id,
         model_version_id=registered.id,
         input_snapshot=features,

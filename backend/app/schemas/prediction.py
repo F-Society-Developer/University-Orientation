@@ -33,9 +33,12 @@ class PredictionResponse(BaseModel):
     input_snapshot: dict
     predicted_price: Decimal | None
     currency: str = CURRENCY
+<<<<<<< HEAD
     # Reference price in Malagasy ariary, null if no exchange rate was available.
     predicted_price_mga: Decimal | None
     exchange_rate: Decimal | None
+=======
+>>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
     status: PredictionStatus
     source: PredictionSource
     latency_ms: int | None

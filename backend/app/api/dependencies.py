@@ -30,9 +30,12 @@ def get_current_user(
     db: Session = Depends(get_db),
 ) -> User:
 
+<<<<<<< HEAD
     if config.AUTH_DISABLED:
         return get_auth_disabled_user(db)
 
+=======
+>>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
     if token is None:
         raise HTTPException(
             status_code=401,

@@ -2,15 +2,23 @@
 
 Site de l'estimation du prix d'une voiture d'occasion (Next.js, Tailwind CSS).
 
+<<<<<<< HEAD
 Utiliser Node 24.20.0, indiqué dans `.nvmrc`. Avec Node 22.16.0, `npm run dev` échoue
 (« Cannot find module 'next/dist/...' »).
 
 ```bash
 nvm install        # lit .nvmrc
+=======
+Node 20.9 ou plus récent est nécessaire :
+
+```bash
+nvm use 22
+>>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
 npm ci
 npm run dev        # http://localhost:3000
 ```
 
+<<<<<<< HEAD
 Le formulaire `/estimer` appelle le backend, attendu sur `http://127.0.0.1:8000`.
 Réglages dans `frontend/.env.local` (jamais dans git) :
 
@@ -37,6 +45,9 @@ dans `backend/.env`.
 - `src/lib/api.ts` : appels au backend
 - `src/hooks/` : requêtes et mutations TanStack Query (`useCatalog`, `useEstimates`, `useAccount`) et logique des formulaires
 - `src/types/` : types des données (`api.ts`) et des composants (`components.ts`)
+=======
+- `src/app/page.tsx` : landing
+>>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
 - `src/components/landing/` : sections du landing
 - `src/lib/site.ts` : nom du site et liens
 - `src/data/estimates.json` : prix de la démo, calculés à l'avance avec le modèle de `Car-Price-Prediction`. À recalculer si le modèle change.
