@@ -11,7 +11,7 @@ export default function Result({ estimate, car, facts, rare, onEdit, onRestart }
 
   return (
     <>
-      <div className="rise mt-8 rounded-[36px] bg-asphalt px-5 py-12 text-center text-white md:rounded-[120px_120px_48px_48px] md:px-14">
+      <div className="rise mt-8 rounded-[36px] bg-panel px-5 py-12 text-center text-white md:rounded-[120px_120px_48px_48px] md:px-14">
         <p className="font-display text-3xl font-bold">{car}</p>
         <p className="mt-1 text-white/80">{facts}</p>
         <p className="wipe mt-6 font-display text-[clamp(3.6rem,13vw,8rem)] leading-none font-bold text-flame tabular-nums [animation-delay:0.35s]">
@@ -55,7 +55,7 @@ export default function Result({ estimate, car, facts, rare, onEdit, onRestart }
         </button>
       </div>
 
-      <section className="mt-14 border-t-4 border-asphalt pt-6">
+      <section className="mt-14 border-t-4 border-ink pt-6">
         <h2 className="font-display text-3xl font-bold">Cette estimation vous paraît juste ?</h2>
         <FeedbackForm id={estimate.id} />
       </section>
