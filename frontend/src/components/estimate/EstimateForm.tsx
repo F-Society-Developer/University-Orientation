@@ -16,27 +16,13 @@ import {
   type CarOptions,
   type Estimate,
 } from "@/lib/api";
+import { describeCar, FUELS, GEARBOXES, OWNERS, SELLERS } from "@/lib/car";
 import { formatNumber } from "@/lib/site";
 
 const STEPS = ["La voiture", "Le compteur", "La fiche technique", "Le prix"];
 
 const KM_MAX = 300_000;
 const KM_SCALE = { min: 0, max: KM_MAX, major: 50_000, minor: 10_000 };
-
-const FUELS = { Petrol: "Essence", Diesel: "Diesel", CNG: "Gaz (CNG)", LPG: "Gaz (LPG)" };
-const GEARBOXES = { Manual: "Manuelle", Automatic: "Automatique" };
-const SELLERS = {
-  Individual: "Particulier",
-  Dealer: "Concessionnaire",
-  "Trustmark Dealer": "Concessionnaire agréé",
-};
-const OWNERS = {
-  "First Owner": "1re main",
-  "Second Owner": "2e main",
-  "Third Owner": "3e main",
-  "Fourth & Above Owner": "4e main ou plus",
-  "Test Drive Car": "Voiture d'essai",
-};
 
 // Limites acceptées par l'API.
 const TECHNICAL = [
@@ -202,13 +188,7 @@ export default function EstimateForm() {
             key={estimate.id}
             estimate={estimate}
             car={`${brand} ${model}`}
-            facts={[
-              String(year),
-              `${formatNumber(km)} km`,
-              FUELS[fuel as keyof typeof FUELS] ?? fuel,
-              `boîte ${(GEARBOXES[transmission as keyof typeof GEARBOXES] ?? transmission).toLowerCase()}`,
-              OWNERS[owner as keyof typeof OWNERS] ?? owner,
-            ]}
+            facts={describeCar({ year, km_driven: km, fuel, transmission, owner })}
             rare={car !== null && car.listings < 10}
             onEdit={() => goTo(1)}
             onRestart={restart}
