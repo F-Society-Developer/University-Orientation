@@ -123,3 +123,12 @@ def predict_price(features: dict) -> float:
     pipeline, _ = load_model()
     row = pd.DataFrame([features])[_prepare().FEATURES]
     return float(pipeline.predict(row)[0])
+
+
+def training_data() -> pd.DataFrame:
+    """The cleaned listings the model is trained on."""
+    return _data()
+
+
+def features() -> list[str]:
+    return _prepare().FEATURES
