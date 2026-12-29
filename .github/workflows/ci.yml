@@ -64,4 +64,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t car-price-api backend
+      - name: Start the whole backend
+        working-directory: backend
+        run: docker compose up --build -d --wait --wait-timeout 180
+      - name: Check that the model is served
+        run: curl --fail http://127.0.0.1:8000/model/info
+      - name: Show logs on failure
+        if: failure()
+        working-directory: backend
+        run: docker compose logs

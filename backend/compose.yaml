@@ -1,19 +1,36 @@
-# Development setup: API with auto-reload and its PostgreSQL database.
-# Needs backend/.env and a trained model (python -m app.ml.pipeline, or
-# python ../Car-Price-Prediction/src/train.py).
+# Whole backend for development, from the backend/ folder:
+#   docker compose up --build
+# No .env file is needed. Values in backend/.env replace the defaults below.
 services:
   server:
     build:
-      context: .
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+      context: ..
+      dockerfile: backend/Dockerfile
+    command: sh -c "alembic upgrade head && python -m app.ml.pipeline --register-only && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir app"
+    # Only reachable from this machine, because auth is off by default here.
     ports:
-      - 8000:8000
+      - 127.0.0.1:8000:8000
     volumes:
-      - .:/app
-      - ../Car-Price-Prediction:/car-model:ro
+      - ./app:/app/app
+      - ./migrations:/app/migrations
+    env_file:
+      - path: .env
+        required: false
     environment:
-      - CAR_PROJECT_DIR=/car-model
-      - DATABASE_URL=postgresql+psycopg://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/car_price
+      DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/car_price
+      CAR_PROJECT_DIR: /car-model
+      AUTH_DISABLED: ${AUTH_DISABLED:-true}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-development-only-jwt-secret-change-me}
+      OTP_SECRET_KEY: ${OTP_SECRET_KEY:-development-only-otp-secret-change-me}
+      SMTP_USERNAME: ${SMTP_USERNAME:-not-configured}
+      SMTP_APP_PASSWORD: ${SMTP_APP_PASSWORD:-not-configured}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-noreply@example.com}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
     depends_on:
       db:
         condition: service_healthy
@@ -21,8 +38,8 @@ services:
   db:
     image: postgres:17
     environment:
-      - POSTGRES_DB=car_price
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: car_price
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
