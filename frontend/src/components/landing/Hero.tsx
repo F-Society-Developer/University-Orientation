@@ -1,119 +1,67 @@
 "use client";
 
-import { useState } from "react";
-import CarFront from "@/components/landing/CarFront";
-import data from "@/data/estimates.json";
-import { formatNumber } from "@/lib/site";
+import Image from "next/image";
+import Link from "next/link";
+import { useState, type PointerEvent } from "react";
+import { REGISTER_PATH } from "@/lib/site";
 
-const COLORS = ["#d8321f", "#1f6fc4", "#e9e6df", "#2f7d5b"];
-const FLAGS = Array.from({ length: 16 }, (_, i) => i);
-const FLAG_COLORS = ["#c92a1b", "#ffffff", "#17181c"];
+const SIZE = { width: 1774, height: 887, sizes: "(min-width: 1200px) 1150px, 100vw" };
 
 export default function Hero() {
-  const [index, setIndex] = useState(0);
-  const [year, setYear] = useState(2015);
-  const [km, setKm] = useState(60_000);
+  const [active, setActive] = useState(false);
 
-  const car = data.cars[index];
-  const lastYear = car.firstYear + car.prices.length - 1;
-  const shownYear = Math.min(Math.max(year, car.firstYear), lastYear);
-  const price =
-    car.prices[shownYear - car.firstYear][(km - data.firstKm) / data.stepKm];
+  // La position passe par des variables CSS : aucun rendu React à chaque mouvement.
+  function follow(event: PointerEvent<HTMLDivElement>) {
+    const box = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--x", `${event.clientX - box.left}px`);
+    event.currentTarget.style.setProperty("--y", `${event.clientY - box.top}px`);
+    setActive(true);
+  }
 
   return (
-    <section className="relative overflow-hidden bg-sun">
-      <svg
-        viewBox="0 0 1600 110"
-        preserveAspectRatio="xMidYMin slice"
-        aria-hidden
-        className="block h-16 w-full md:h-24"
+    <section className="flex flex-col items-center overflow-hidden bg-white px-5 pt-6 pb-10 text-center md:min-h-[calc(100svh-70px)] md:justify-center md:pt-2">
+      <h1 className="font-display text-[clamp(2.6rem,6vw,5rem)] leading-none font-bold text-balance">
+        Combien vaut votre voiture d&apos;occasion&nbsp;?
+      </h1>
+
+      <div
+        className="xray relative w-full max-w-[min(1150px,calc((100svh-290px)*2))] max-md:max-w-none"
+        data-active={active}
+        onPointerEnter={follow}
+        onPointerDown={follow}
+        onPointerMove={follow}
+        onPointerLeave={() => setActive(false)}
+        onPointerCancel={() => setActive(false)}
       >
-        <path d="M0 6Q800 84 1600 6" fill="none" stroke="#17181c" strokeWidth="3" />
-        {FLAGS.map((i) => {
-          const x = i * 100 + 20;
-          const y = (at: number) => 6 + 156 * (at / 1600) * (1 - at / 1600);
-          return (
-            <path
-              key={i}
-              d={`M${x} ${y(x)}L${x + 60} ${y(x + 60)}L${x + 30} ${y(x + 30) + 54}Z`}
-              fill={FLAG_COLORS[i % 3]}
-            />
-          );
-        })}
-      </svg>
+        <Image
+          {...SIZE}
+          src="/hero%20skeleton.png"
+          alt=""
+          loading="eager"
+          draggable={false}
+          className="xray-skeleton absolute inset-0 h-full w-full"
+        />
+        <Image
+          {...SIZE}
+          src="/hero.png"
+          alt="Voiture de sport orange vue de trois quarts avant"
+          preload
+          draggable={false}
+          className="xray-body relative h-auto w-full"
+        />
+      </div>
 
-      <div className="absolute inset-x-0 bottom-0 h-24 bg-tarmac md:h-32" aria-hidden />
-
-      <div className="band relative grid items-end gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className="pt-2 lg:pb-44">
-          <h1 className="font-display text-[clamp(2.6rem,5.6vw,4.4rem)] leading-none font-bold text-balance">
-            Combien vaut cette voiture d&apos;occasion&nbsp;?
-          </h1>
-          <p className="mt-4 max-w-[46ch] text-lg">
-            Choisissez un modèle, une année et un kilométrage. Le prix vient
-            d&apos;un modèle entraîné sur 6&nbsp;925 annonces.
-          </p>
-
-          <fieldset className="mt-6">
-            <legend className="mb-2 font-semibold">Modèle</legend>
-            <div className="flex flex-wrap gap-2">
-              {data.cars.map((item, i) => (
-                <label
-                  key={item.name}
-                  className="cursor-pointer rounded-md border-2 border-asphalt px-3.5 py-2 font-semibold has-checked:bg-asphalt has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-signal"
-                >
-                  <input
-                    type="radio"
-                    name="car"
-                    className="sr-only"
-                    checked={i === index}
-                    onChange={() => setIndex(i)}
-                  />
-                  {item.name}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="mt-5 grid gap-x-8 gap-y-2 sm:grid-cols-2">
-            <div>
-              <label htmlFor="year" className="flex justify-between font-semibold">
-                Année <span>{shownYear}</span>
-              </label>
-              <input
-                id="year"
-                type="range"
-                className="range"
-                min={car.firstYear}
-                max={lastYear}
-                value={shownYear}
-                onChange={(event) => setYear(Number(event.target.value))}
-              />
-            </div>
-            <div>
-              <label htmlFor="km" className="flex justify-between font-semibold">
-                Kilométrage <span>{formatNumber(km)} km</span>
-              </label>
-              <input
-                id="km"
-                type="range"
-                className="range"
-                min={data.firstKm}
-                max={data.firstKm + data.stepKm * (car.prices[0].length - 1)}
-                step={data.stepKm}
-                value={km}
-                onChange={(event) => setKm(Number(event.target.value))}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="mx-auto w-full max-w-[640px] pb-5">
-          <CarFront color={COLORS[index]} price={formatNumber(price)} year={shownYear} />
-          <p className="mt-2 text-center text-[15px] text-white">
-            {car.detail}, première main. Prix du marché indien, en roupies.
-          </p>
-        </div>
+      <p className="max-w-[52ch] text-lg">
+        Un modèle entraîné sur 6&nbsp;925 annonces regarde l&apos;année, la
+        puissance et dix autres détails pour estimer son prix.
+      </p>
+      <div className="mt-5 flex flex-wrap justify-center gap-3">
+        <Link href={REGISTER_PATH} className="rounded-md bg-asphalt px-5 py-3 font-semibold text-white hover:bg-tarmac">
+          Estimer ma voiture
+        </Link>
+        <a href="#essai" className="rounded-md border-2 border-asphalt px-5 py-2.5 font-semibold hover:bg-asphalt hover:text-white">
+          Essayer sans compte
+        </a>
       </div>
     </section>
   );
