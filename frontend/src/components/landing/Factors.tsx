@@ -12,13 +12,17 @@ const FACTORS: [string, number][] = [
 export default function Factors() {
   return (
 <<<<<<< HEAD
+<<<<<<< HEAD
     <section id="facteurs" className="band grid gap-x-16 gap-y-8 py-16 md:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
 =======
     <section className="band grid gap-x-16 gap-y-8 py-16 md:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
 >>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
+=======
+    <section id="facteurs" className="band grid gap-x-16 gap-y-8 py-16 md:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
       <div>
-        <h2 className="title">L&apos;année et la puissance pèsent le plus lourd</h2>
-        <p className="mt-4 max-w-[48ch]">
+        <h2 data-reveal="wipe" className="title">L&apos;année et la puissance pèsent le plus lourd</h2>
+        <p data-reveal="rise" className="mt-4 max-w-[48ch]">
           On brouille une information à la fois et on regarde de combien
           l&apos;erreur du modèle augmente. Plus la barre est longue, plus
           l&apos;information compte dans le prix estimé.
@@ -32,10 +36,15 @@ export default function Factors() {
               <span className="flex items-center gap-2">
                 <span
 <<<<<<< HEAD
+<<<<<<< HEAD
                   className={`h-7 rounded-r ${i < 2 ? "bg-flame" : "bg-asphalt"}`}
 =======
                   className={`h-7 rounded-r ${i < 2 ? "bg-signal" : "bg-asphalt"}`}
 >>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
+=======
+                  data-reveal="grow"
+                  className={`h-7 rounded-r ${i < 2 ? "bg-flame" : "bg-asphalt"}`}
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
                   style={{ width: `${(value / 136.4) * 82}%` }}
                 />
                 <span className="tabular-nums">{value.toFixed(1).replace(".", ",")}</span>

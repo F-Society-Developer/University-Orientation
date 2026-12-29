@@ -5,16 +5,10 @@ Interactive documentation is available at `/docs` (Swagger UI) while the API run
 ## Conventions
 
 - **Access levels:** *Public* (no token), *User* (any logged-in account), *Admin* (role `admin`).
-<<<<<<< HEAD
 - **Testing without login:** set `AUTH_DISABLED=true` in `backend/.env` and restart. Every request then acts as a built-in admin. Never use it on a public deployment.
 - **Authentication:** send `Authorization: Bearer <token>`. In Swagger, click **Authorize** and use your e-mail as the username.
 - **Format:** JSON, except `POST /auth/token`, which takes form data.
 - **Prices:** Indian rupees (INR), the currency of the training data. Estimates also give `predicted_price_mga`, a reference in Malagasy ariary converted with a daily exchange rate. If the rate service cannot be reached, the last known rate or `INR_TO_MGA_RATE` is used; without either, the MGA price is `null`. [Rates By Exchange Rate API](https://www.exchangerate-api.com).
-=======
-- **Authentication:** send `Authorization: Bearer <token>`. In Swagger, click **Authorize** and use your e-mail as the username.
-- **Format:** JSON, except `POST /auth/token`, which takes form data.
-- **Prices:** Indian rupees (INR), from the training data.
->>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
 - **Tracing:** every response has an `X-Trace-Id` header. You can send your own UUID in the same header.
 - **Common errors:** `401` missing or invalid token, `403` disabled account or admin access required, `422` invalid input. Error messages are in French.
 
@@ -84,11 +78,7 @@ A user only sees their own predictions.
 | `max_power` | no | 20 to 700 |
 | `seats` | no | 2 to 14 |
 
-<<<<<<< HEAD
 Omitted optional fields take the typical value for that car. The response contains `predicted_price` (INR), `currency`, `predicted_price_mga`, `exchange_rate` (INR to MGA rate applied), `status`, `latency_ms`, the `input_snapshot` actually used and `model_version_id`.
-=======
-Omitted optional fields take the typical value for that car. The response contains `predicted_price`, `currency`, `status`, `latency_ms`, the `input_snapshot` actually used and `model_version_id`.
->>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
 
 Errors: `422` unknown car or option, `503` no model in production (see `/admin/models/sync`), `500` prediction failed.
 
@@ -100,11 +90,7 @@ At least one of `rating` or `actual_price` is required.
 { "rating": 4, "actual_price": 580000, "comment": "Close to the sale price" }
 ```
 
-<<<<<<< HEAD
 `rating` is 1 to 5, `actual_price` (in INR) is greater than 0, `comment` is at most 1000 characters.
-=======
-`rating` is 1 to 5, `actual_price` is greater than 0, `comment` is at most 1000 characters.
->>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
 
 ## Administration
 
@@ -142,12 +128,8 @@ Predictions only work when the version matching the local model file has status 
 | Method | Path | Description |
 |---|---|---|
 | GET | `/admin/monitoring` | Recorded monitoring runs. |
-<<<<<<< HEAD
 | POST | `/admin/monitoring` | Records a run computed elsewhere. Required: `model_version_id`, `environment` (`development`, `staging`, `production`), `period_start`, `period_end`, `sample_count`, `data_drift_detected`, `prediction_drift_detected`. Optional scores and reports. |
 | POST | `/admin/monitoring/run` | Computes drift (Population Stability Index, threshold 0.2) between the training data and recent predictions of the production model. Query: `days` (default 30), `min_samples` (default 50). `409` not enough predictions, `404` no production model. |
-=======
-| POST | `/admin/monitoring` | Records a run computed elsewhere. Required: `model_version_id`, `environment` (`development`, `staging`, `production`), `period_start`, `period_end`, `sample_count`, `data_drift_detected`, `prediction_drift_detected`. Optional scores and reports. The API does not compute drift itself. |
->>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
 | GET | `/admin/audit-events` | Latest audit events. Query: `limit` (1 to 500, default 100). |
 | GET | `/admin/stats` | User count, prediction counts, average latency and rating, mean absolute error (%) against reported real prices, production model and latest monitoring run. |
 
@@ -158,7 +140,6 @@ Predictions only work when the version matching the local model file has status 
 3. `GET /catalog/brands`, then `GET /catalog/brands/{brand}/models`
 4. `POST /predictions`
 5. `POST /predictions/{id}/feedback`
-<<<<<<< HEAD
 
 ## Model pipeline
 
@@ -169,5 +150,3 @@ python -m app.ml.pipeline
 ```
 
 It checks the raw data, cleans it, trains and evaluates the models, and puts the best one in production if it beats the baseline and is not more than 10 % worse than the current one (`--force` skips this check). Logs are written to `backend/logs/pipeline.log`. Restart the API afterwards.
-=======
->>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda

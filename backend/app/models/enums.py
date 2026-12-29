@@ -10,10 +10,14 @@ def enum_values(enum_class):
 
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 class UserRole(StrEnum):
 =======
 class UserRole(str, Enum):
 >>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
+=======
+class UserRole(StrEnum):
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
     USER = "user"
     ADMIN = "admin"
 
@@ -39,19 +43,27 @@ class Environment(StrEnum):
 
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 class PredictionStatus(StrEnum):
 =======
 class PredictionStatus(str, Enum):
 >>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
+=======
+class PredictionStatus(StrEnum):
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
     SUCCESS = "success"
     FAILED = "failed"
 
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 class PredictionSource(StrEnum):
 =======
 class PredictionSource(str, Enum):
 >>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
+=======
+class PredictionSource(StrEnum):
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
     WEB = "web"
     API = "api"
     BATCH = "batch"

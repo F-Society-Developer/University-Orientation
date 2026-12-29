@@ -1,6 +1,10 @@
 """One command from raw data to the model in production.
 
+<<<<<<< HEAD
     python -m app.ml.pipeline [--force]
+=======
+    python -m app.ml.pipeline [--force | --register-only]
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
 
 Steps: ingestion checks, cleaning, training and evaluation, quality gate,
 registration. Logs go to the console and to logs/pipeline.log.
@@ -117,10 +121,27 @@ def run(force: bool = False) -> None:
     logger.info("done in %.0f s. Restart the API to load the model.", time.perf_counter() - started)
 
 
+<<<<<<< HEAD
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train and deploy the car price model")
     parser.add_argument("--force", action="store_true", help="skip the quality gate")
     force = parser.parse_args().force
+=======
+def register() -> None:
+    """Put the existing model file in production, without training."""
+    with SessionLocal() as db:
+        model = sync_model_from_artifact(db)
+        logger.info("registration | version %s is in production", model.version)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Train and deploy the car price model")
+    parser.add_argument("--force", action="store_true", help="skip the quality gate")
+    parser.add_argument(
+        "--register-only", action="store_true", help="register the existing model file"
+    )
+    args = parser.parse_args()
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
 
     LOG_FILE.parent.mkdir(exist_ok=True)
     logging.basicConfig(
@@ -129,7 +150,14 @@ def main() -> None:
         handlers=[logging.StreamHandler(), logging.FileHandler(LOG_FILE, encoding="utf-8")],
     )
     try:
+<<<<<<< HEAD
         run(force)
+=======
+        if args.register_only:
+            register()
+        else:
+            run(args.force)
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
     except Exception:
         logger.exception("Pipeline failed")
         sys.exit(1)

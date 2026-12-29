@@ -1,7 +1,11 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 from datetime import datetime
 =======
 >>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
+=======
+from datetime import datetime
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -74,6 +78,9 @@ def prediction_statistics(db: Session) -> dict:
         "mean_absolute_error_pct": number(error_pct),
     }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
 
 
 def list_successful_predictions(
@@ -87,5 +94,8 @@ def list_successful_predictions(
         Prediction.created_at >= since,
     )
     return list(db.scalars(statement).all())
+<<<<<<< HEAD
 =======
 >>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
+=======
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13

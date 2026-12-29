@@ -31,11 +31,17 @@ def get_current_user(
 ) -> User:
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     if config.AUTH_DISABLED:
         return get_auth_disabled_user(db)
 
 =======
 >>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
+=======
+    if config.AUTH_DISABLED:
+        return get_auth_disabled_user(db)
+
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
     if token is None:
         raise HTTPException(
             status_code=401,

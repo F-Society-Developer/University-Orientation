@@ -1,0 +1,10 @@
+# Only what backend/Dockerfile copies is sent to Docker.
+# Everything else (Ocr data, .env, frontend) stays out.
+*
+!backend/requirements.txt
+!backend/app
+!backend/migrations
+!backend/alembic.ini
+!Car-Price-Prediction/src
+!Car-Price-Prediction/data/cars.csv
+**/__pycache__

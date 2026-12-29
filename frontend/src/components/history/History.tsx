@@ -15,11 +15,19 @@ export default function History() {
   if (error instanceof ApiError && error.status === 401) {
     return (
       <div className="mx-auto max-w-[960px]">
+<<<<<<< HEAD
         <h1 className="title">Votre historique</h1>
         <p className="mt-4 max-w-[52ch] text-lg">
           Connectez-vous pour retrouver vos estimations. Celles faites sans compte n&apos;y figurent pas.
         </p>
         <div className="mt-8 flex flex-wrap gap-4 pl-1">
+=======
+        <h1 className="title wipe">Votre historique</h1>
+        <p className="rise mt-4 max-w-[52ch] text-lg">
+          Connectez-vous pour retrouver vos estimations. Celles faites sans compte n&apos;y figurent pas.
+        </p>
+        <div className="rise mt-8 flex flex-wrap gap-4 pl-1 [animation-delay:0.1s]">
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
           <Link href={LOGIN_PATH} className="btn btn-primary btn-lg">
             Se connecter
           </Link>
@@ -33,21 +41,34 @@ export default function History() {
 
   return (
     <div className="mx-auto max-w-[960px]">
+<<<<<<< HEAD
       <h1 className="title">Votre historique</h1>
+=======
+      <h1 className="title wipe">Votre historique</h1>
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
 
       {history.isLoading && <TireLoader text="Chargement de vos estimations…" />}
 
       {items?.length === 0 && (
         <>
+<<<<<<< HEAD
           <p className="mt-4 text-lg">Aucune estimation pour le moment.</p>
           <Link href={ESTIMATE_PATH} className="btn btn-primary btn-lg mt-8 ml-1">
+=======
+          <p className="rise mt-4 text-lg">Aucune estimation pour le moment.</p>
+          <Link href={ESTIMATE_PATH} className="btn btn-primary btn-lg rise mt-8 ml-1 [animation-delay:0.1s]">
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
             Estimer une voiture
           </Link>
         </>
       )}
 
       {items && items.length > 0 && (
+<<<<<<< HEAD
         <ul className="mt-8 border-t-4 border-asphalt">
+=======
+        <ul className="cascade mt-8 border-t-4 border-asphalt">
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
           {items.map((item) => (
             <HistoryItem key={item.id} estimate={item} />
           ))}

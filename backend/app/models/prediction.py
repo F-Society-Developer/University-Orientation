@@ -49,12 +49,18 @@ class Prediction(Base):
     input_snapshot: Mapped[dict] = mapped_column(JSONB, nullable=False)
     input_hash: Mapped[str] = mapped_column(String(64), nullable=False)
 <<<<<<< HEAD
+<<<<<<< HEAD
     # Prices are in INR; exchange_rate (INR to MGA) gives the MGA reference.
     predicted_price: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     exchange_rate: Mapped[Decimal | None] = mapped_column(Numeric(14, 6))
 =======
     predicted_price: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
 >>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
+=======
+    # Prices are in INR; exchange_rate (INR to MGA) gives the MGA reference.
+    predicted_price: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
+    exchange_rate: Mapped[Decimal | None] = mapped_column(Numeric(14, 6))
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
     status: Mapped[PredictionStatus] = mapped_column(
         prediction_status_enum, nullable=False
     )
@@ -71,11 +77,17 @@ class Prediction(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
 
     @property
     def predicted_price_mga(self) -> Decimal | None:
         if self.predicted_price is None or self.exchange_rate is None:
             return None
         return (self.predicted_price * self.exchange_rate).quantize(Decimal("0.01"))
+<<<<<<< HEAD
 =======
 >>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
+=======
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13

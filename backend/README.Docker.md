@@ -1,22 +1,19 @@
-### Building and running your application
+# Running the backend with Docker
 
-When you're ready, start your application by running:
-`docker compose up --build`.
+You need Docker with Compose 2.24 or later. Run these from the `backend/` folder.
 
-Your application will be available at http://localhost:8000.
+| Task | Command |
+|---|---|
+| Start everything (database, migrations, model, API) | `docker compose up --build` |
+| Start in the background | `docker compose up --build -d --wait` |
+| Follow the API logs | `docker compose logs -f server` |
+| Retrain the model, then reload the API | `docker compose exec server python -m app.ml.pipeline` then `docker compose restart server` |
+| Run one command in the API container | `docker compose exec server <command>` |
+| Stop | `docker compose down` |
+| Stop and delete the database | `docker compose down -v` |
 
-### Deploying your application to the cloud
+The API is at http://localhost:8000 and its documentation at http://localhost:8000/docs.
 
-First, build your image, e.g.: `docker build -t myapp .`.
-If your cloud uses a different CPU architecture than your development
-machine (e.g., you are on a Mac M1 and your cloud provider is amd64),
-you'll want to build the image for that platform, e.g.:
-`docker build --platform=linux/amd64 -t myapp .`.
+No `.env` file is needed. Authentication is off by default and the port is only open to your machine. To change a setting (for example `AUTH_DISABLED=false` or the SMTP account), put it in `backend/.env`.
 
-Then, push it to your registry, e.g. `docker push myregistry.com/myapp`.
-
-Consult Docker's [getting started](https://docs.docker.com/go/get-started-sharing/)
-docs for more detail on building and pushing.
-
-### References
-* [Docker's Python guide](https://docs.docker.com/language/python/)
+A model retrained inside the container is kept until the container is recreated; after that, the model built into the image is used again.

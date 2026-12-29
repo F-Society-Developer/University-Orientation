@@ -8,17 +8,21 @@ const QUESTIONS = [
 export default function Questions() {
   return (
     <section id="questions" className="band grid gap-x-16 gap-y-8 py-16 md:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <h2 className="title">À savoir avant de se fier au prix</h2>
+      <h2 data-reveal="wipe" className="title">À savoir avant de se fier au prix</h2>
       <div className="border-b-2 border-asphalt">
         {QUESTIONS.map(([question, answer], i) => (
-          <details key={question} open={i === 0} className="group border-t-2 border-asphalt">
+          <details key={question} data-reveal="rise" open={i === 0} className="group border-t-2 border-asphalt">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold">
               {question}
+<<<<<<< HEAD
 <<<<<<< HEAD
               <span aria-hidden className="text-3xl leading-none text-flame group-open:rotate-45">+</span>
 =======
               <span aria-hidden className="text-2xl leading-none group-open:rotate-45">+</span>
 >>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
+=======
+              <span aria-hidden className="text-3xl leading-none text-flame group-open:rotate-45">+</span>
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
             </summary>
             <p className="max-w-[62ch] pb-5">{answer}</p>
           </details>

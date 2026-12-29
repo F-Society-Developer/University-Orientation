@@ -32,6 +32,7 @@ export default function AccountForm({ mode }: { mode: AccountMode }) {
         </svg>
         Accueil
       </Link>
+<<<<<<< HEAD
       <h1 ref={heading} tabIndex={-1} className="title outline-none!" style={{ boxShadow: "none" }}>
         {title}
       </h1>
@@ -40,6 +41,16 @@ export default function AccountForm({ mode }: { mode: AccountMode }) {
           event.preventDefault();
           submit();
         }} className="mt-6 space-y-5">
+=======
+      <h1 key={`title-${title}`} ref={heading} tabIndex={-1} className="title wipe outline-none!" style={{ boxShadow: "none" }}>
+        {title}
+      </h1>
+
+      <form key={`form-${title}`} onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }} className="rise mt-6 space-y-5">
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
         {askCode ? (
           <>
             <p className="text-lg">

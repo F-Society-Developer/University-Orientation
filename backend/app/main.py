@@ -19,9 +19,13 @@ from app.api.routes.catalog import router as catalog_router
 from app.api.routes.model_info import router as model_info_router
 from app.api.routes.predictions import router as predictions_router
 <<<<<<< HEAD
+<<<<<<< HEAD
 from app.core import config
 =======
 >>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
+=======
+from app.core import config
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
 from app.core.trace import (
     bind_trace_id,
     reset_trace_id,

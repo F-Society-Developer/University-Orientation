@@ -18,12 +18,18 @@ from app.repositories.prediction_repository import get_prediction_for_user
 from app.schemas.prediction import PredictionFeedbackRequest, PredictionRequest
 from app.services.audit_event_service import record_audit_event
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
 from app.services.exchange_rate_service import (
     ExchangeRateUnavailableError,
     get_inr_to_mga_rate,
 )
+<<<<<<< HEAD
 =======
 >>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
+=======
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
 
 logger = logging.getLogger(__name__)
 
@@ -68,15 +74,21 @@ def create_prediction(
 
     features = car_model.complete_features(data.model_dump())
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
     try:
         rate = get_inr_to_mga_rate()
     except ExchangeRateUnavailableError:
         rate = None  # the INR price does not depend on it
     prediction = Prediction(
         exchange_rate=rate,
+<<<<<<< HEAD
 =======
     prediction = Prediction(
 >>>>>>> feb14beeee7b135ddd4319df3803bd76e8deedda
+=======
+>>>>>>> 875e97ada0793805873261dd7a5c79a14bb38f13
         user_id=current_user.id,
         model_version_id=registered.id,
         input_snapshot=features,
