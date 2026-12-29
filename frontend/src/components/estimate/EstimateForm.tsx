@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Choices from "@/components/estimate/Choices";
 import Progress from "@/components/estimate/Progress";
 import Result from "@/components/estimate/Result";
+import { TireLoader } from "@/components/Tire";
 import Gauge from "@/components/landing/Gauge";
 import {
   createEstimate,
@@ -218,7 +219,8 @@ export default function EstimateForm() {
           {step === 0 && (
             <>
               {title("Quelle voiture ?")}
-              <div className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+              {!catalog && !error && <TireLoader text="Chargement des marques…" />}
+              <div hidden={!catalog} className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
                 <label className="font-display text-xl font-bold">
                   Marque
                   <select
@@ -228,7 +230,7 @@ export default function EstimateForm() {
                     disabled={!catalog}
                     onChange={(event) => chooseBrand(event.target.value)}
                   >
-                    <option value="">{catalog || error ? "Choisir une marque" : "Chargement…"}</option>
+                    <option value="">Choisir une marque</option>
                     {catalog?.brands.map((name) => <option key={name}>{name}</option>)}
                   </select>
                 </label>
@@ -248,6 +250,8 @@ export default function EstimateForm() {
                   </select>
                 </label>
               </div>
+              {brand && models.length === 0 && <TireLoader text="Chargement des modèles…" />}
+              {model && !car && <TireLoader text="Chargement de la voiture…" />}
               {car && (
                 <div className="mt-8 space-y-8">
                   <Choices legend="Carburant" name="fuel" values={ordered(FUELS, car.fuels)} labels={FUELS} value={fuel} onChange={setFuel} />
@@ -307,7 +311,9 @@ export default function EstimateForm() {
             </>
           )}
 
-          {step === 2 && car && (
+          {sending && <TireLoader text="Calcul du prix…" />}
+
+          {step === 2 && car && !sending && (
             <>
               {title("La fiche technique")}
               <p className="mt-4 max-w-[60ch] text-lg">
@@ -352,14 +358,14 @@ export default function EstimateForm() {
             )}
           </div>
 
-          <div className="mt-10 flex flex-wrap gap-4 pl-1">
+          <div hidden={sending} className="mt-10 flex flex-wrap gap-4 pl-1">
             {step > 0 && (
               <button type="button" className="btn btn-ghost btn-lg cursor-pointer" onClick={() => goTo(step - 1)}>
                 Retour
               </button>
             )}
             <button type="submit" disabled={sending || (step === 0 && !car)} className="btn btn-primary btn-lg cursor-pointer disabled:pointer-events-none disabled:opacity-50">
-              {sending ? "Calcul en cours…" : step < 2 ? "Continuer" : "Voir le prix"}
+              {step < 2 ? "Continuer" : "Voir le prix"}
             </button>
           </div>
         </form>
