@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import CarFront from "@/components/landing/CarFront";
+import Gauge from "@/components/landing/Gauge";
 import data from "@/data/estimates.json";
 import { formatNumber } from "@/lib/site";
 
-const COLORS = ["#d8321f", "#1f6fc4", "#e9e6df", "#2f7d5b"];
-const FLAGS = Array.from({ length: 16 }, (_, i) => i);
-const FLAG_COLORS = ["#c92a1b", "#ffffff", "#17181c"];
+const KM_SCALE = { min: 0, max: 160_000, major: 20_000, minor: 10_000 };
+const YEAR_SCALE = { min: 2004, max: 2020, major: 2, minor: 1 };
 
 export default function Demo() {
   const [index, setIndex] = useState(0);
@@ -21,96 +20,75 @@ export default function Demo() {
     car.prices[shownYear - car.firstYear][(km - data.firstKm) / data.stepKm];
 
   return (
-    <section id="essai" className="relative overflow-hidden bg-sun">
-      <svg
-        viewBox="0 0 1600 110"
-        preserveAspectRatio="xMidYMin slice"
-        aria-hidden
-        className="block h-16 w-full md:h-24"
-      >
-        <path d="M0 6Q800 84 1600 6" fill="none" stroke="#17181c" strokeWidth="3" />
-        {FLAGS.map((i) => {
-          const x = i * 100 + 20;
-          const y = (at: number) => 6 + 156 * (at / 1600) * (1 - at / 1600);
-          return (
-            <path
-              key={i}
-              d={`M${x} ${y(x)}L${x + 60} ${y(x + 60)}L${x + 30} ${y(x + 30) + 54}Z`}
-              fill={FLAG_COLORS[i % 3]}
-            />
-          );
-        })}
-      </svg>
+    <section id="essai" className="band bg-white py-16 md:py-24">
+      <h2 className="title text-center">Prenez le volant de l&apos;estimation</h2>
+      <p className="mx-auto mt-4 max-w-[52ch] text-center text-lg">
+        Choisissez un modèle, puis tournez les aiguilles : le prix change au
+        tableau de bord.
+      </p>
 
-      <div className="absolute inset-x-0 bottom-0 h-24 bg-tarmac md:h-32" aria-hidden />
-
-      <div className="band relative grid items-end gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className="pt-2 lg:pb-44">
-          <h2 className="title">Essayez avec un modèle courant</h2>
-          <p className="mt-4 max-w-[46ch] text-lg">
-            Choisissez un modèle, une année et un kilométrage. Le prix vient
-            d&apos;un modèle entraîné sur 6&nbsp;925 annonces.
-          </p>
-
-          <fieldset className="mt-6">
-            <legend className="mb-2 font-semibold">Modèle</legend>
-            <div className="flex flex-wrap gap-2">
-              {data.cars.map((item, i) => (
-                <label
-                  key={item.name}
-                  className="cursor-pointer rounded-md border-2 border-asphalt px-3.5 py-2 font-semibold has-checked:bg-asphalt has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-signal"
-                >
-                  <input
-                    type="radio"
-                    name="car"
-                    className="sr-only"
-                    checked={i === index}
-                    onChange={() => setIndex(i)}
-                  />
-                  {item.name}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="mt-5 grid gap-x-8 gap-y-2 sm:grid-cols-2">
-            <div>
-              <label htmlFor="year" className="flex justify-between font-semibold">
-                Année <span>{shownYear}</span>
-              </label>
+      <fieldset className="mt-8">
+        <legend className="sr-only">Modèle</legend>
+        <div className="flex flex-wrap justify-center gap-4">
+          {data.cars.map((item, i) => (
+            <label key={item.name} className="btn btn-ghost cursor-pointer">
               <input
-                id="year"
-                type="range"
-                className="range"
-                min={car.firstYear}
-                max={lastYear}
-                value={shownYear}
-                onChange={(event) => setYear(Number(event.target.value))}
+                type="radio"
+                name="car"
+                className="sr-only"
+                checked={i === index}
+                onChange={() => setIndex(i)}
               />
-            </div>
-            <div>
-              <label htmlFor="km" className="flex justify-between font-semibold">
-                Kilométrage <span>{formatNumber(km)} km</span>
-              </label>
-              <input
-                id="km"
-                type="range"
-                className="range"
-                min={data.firstKm}
-                max={data.firstKm + data.stepKm * (car.prices[0].length - 1)}
-                step={data.stepKm}
-                value={km}
-                onChange={(event) => setKm(Number(event.target.value))}
-              />
-            </div>
-          </div>
+              {item.name}
+            </label>
+          ))}
         </div>
+      </fieldset>
 
-        <div className="mx-auto w-full max-w-[640px] pb-5">
-          <CarFront color={COLORS[index]} price={formatNumber(price)} year={shownYear} />
-          <p className="mt-2 text-center text-[15px] text-white">
-            {car.detail}, première main. Prix du marché indien, en roupies.
+      <div className="mt-10 grid items-center gap-x-6 gap-y-10 rounded-[36px] bg-asphalt px-5 py-10 text-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,1fr)] lg:rounded-[140px_140px_48px_48px] lg:px-12 lg:py-12">
+        <div className="lg:order-2">
+          <output htmlFor="km year" className="block text-center">
+            <span className="block font-display text-2xl font-bold">{car.name}</span>
+            <span className="mt-2 block font-display text-[clamp(3.6rem,6.2vw,5.3rem)] leading-none font-bold text-flame tabular-nums">
+              {formatNumber(price)}
+            </span>
+            <span className="block text-lg">roupies</span>
+          </output>
+          <p className="mx-auto mt-5 max-w-[34ch] text-center text-[15px] text-white/75">
+            {car.detail}, première main. Prix du marché indien.
           </p>
+        </div>
+        <div className="lg:order-1">
+          <Gauge
+            id="km"
+            label="Kilométrage"
+            unit="× 1 000 km"
+            scale={KM_SCALE}
+            min={data.firstKm}
+            max={data.firstKm + data.stepKm * (car.prices[0].length - 1)}
+            step={data.stepKm}
+            value={km}
+            digits={6}
+            valueText={`${formatNumber(km)} km`}
+            formatTick={(v) => String(v / 1000)}
+            onChange={setKm}
+          />
+        </div>
+        <div className="lg:order-3">
+          <Gauge
+            id="year"
+            label="Année"
+            unit="année"
+            scale={YEAR_SCALE}
+            min={car.firstYear}
+            max={lastYear}
+            step={1}
+            value={shownYear}
+            digits={4}
+            valueText={String(shownYear)}
+            formatTick={(v) => String(v).slice(2)}
+            onChange={setYear}
+          />
         </div>
       </div>
     </section>
