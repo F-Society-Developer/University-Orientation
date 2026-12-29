@@ -23,8 +23,8 @@ export default function Demo() {
     <section id="essai" className="band bg-white py-16 md:py-24">
       <h2 className="title text-center">Prenez le volant de l&apos;estimation</h2>
       <p className="mx-auto mt-4 max-w-[52ch] text-center text-lg">
-        Choisissez un modèle, puis tournez les aiguilles : le prix change au
-        tableau de bord.
+        Choisissez un modèle, puis tournez les aiguilles ou tapez une valeur dans
+        les compteurs : le prix change au tableau de bord.
       </p>
 
       <fieldset className="mt-8">
