@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
+from app.core import config
 from app.db.session import engine
 from app.main import app
 
@@ -36,3 +37,9 @@ def client(db_session):
             yield test_client
     finally:
         app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
+def auth_enabled(monkeypatch):
+    """Tests check the real auth, whatever the local .env says."""
+    monkeypatch.setattr(config, "AUTH_DISABLED", False)
