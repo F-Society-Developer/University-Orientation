@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow, Barlow_Condensed, Permanent_Marker } from "next/font/google";
 import { SITE_NAME } from "@/lib/site";
+import { THEME_SCRIPT } from "@/lib/theme";
 import Providers from "./providers";
 import "./globals.css";
 
@@ -32,9 +33,11 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
+      suppressHydrationWarning // data-theme est posé par le script, avant React
       className={`${barlow.variable} ${condensed.variable} ${marker.variable}`}
     >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <Providers>{children}</Providers>
       </body>
     </html>
