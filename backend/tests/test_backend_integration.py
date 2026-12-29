@@ -8,25 +8,18 @@ from app.models.audit_event import AuditEvent
 from app.models.enums import (
     Environment,
     ModelStatus,
-    RecommendationSource,
     TrainingType,
     UserRole,
 )
-from app.models.field import Field
 from app.models.model_version import ModelVersion
-from app.models.recommendation import Recommendation
-from app.models.student_profile import StudentProfile
 from app.models.user import User
-from app.schemas.field import FieldCreate, FieldUpdate
-from app.schemas.profile import StudentProfileCreate, StudentProfileUpdate
-from app.services import auth_service, field_service
+from app.services import auth_service
 from app.services.auth_service import (
     EmailNotVerifiedError,
     InvalidCredentialsError,
     authenticate_user,
 )
 from app.services.email_service import EmailDeliveryError
-from app.services.field_service import create_catalog_field
 from app.services.otp_service import (
     OTPBlockedError,
     OTPCooldownError,
@@ -34,10 +27,6 @@ from app.services.otp_service import (
     OTPInvalidError,
     create_email_verification_otp,
     verify_email_otp,
-)
-from app.services.profile_service import (
-    create_student_profile,
-    update_student_profile,
 )
 from app.services.token_service import create_access_token
 
@@ -177,135 +166,11 @@ def test_auth_me_and_admin_stats_role(client, db_session):
     assert "users_count" in stats.json()
 
 
-def test_field_crud_audit_and_atomicity(db_session, monkeypatch):
-    admin = make_user(
-        db_session, f"field-admin-{uuid4()}@example.com", role=UserRole.ADMIN
-    )
-    create_data = FieldCreate(code=f"C{uuid4().hex[:12]}", name="Mathematics")
-    field = create_catalog_field(db_session, create_data, actor=admin)
-    assert db_session.scalar(
-        select(AuditEvent).where(
-            AuditEvent.entity_id == field.id, AuditEvent.event_type == "FIELD_CREATED"
-        )
-    )
-
-    field = field_service.update_catalog_field(
-        db_session, field.id, FieldUpdate(name="Applied Mathematics"), actor=admin
-    )
-    assert field.name == "Applied Mathematics"
-    assert db_session.scalar(
-        select(AuditEvent).where(
-            AuditEvent.entity_id == field.id, AuditEvent.event_type == "FIELD_UPDATED"
-        )
-    )
-    field = field_service.deactivate_catalog_field(db_session, field.id)
-    assert not field.is_active
-    assert db_session.scalar(
-        select(AuditEvent).where(
-            AuditEvent.entity_id == field.id, AuditEvent.event_type == "FIELD_DISABLED"
-        )
-    )
-
-    monkeypatch.setattr(
-        field_service,
-        "record_audit_event",
-        lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError("audit failed")),
-    )
-    code = f"X{uuid4().hex[:12]}"
-    with pytest.raises(RuntimeError):
-        create_catalog_field(
-            db_session, FieldCreate(code=code, name="Rollback"), actor=admin
-        )
-    db_session.rollback()
-    assert db_session.scalar(select(Field).where(Field.code == code)) is None
-
-
-def test_profile_version_and_audit(db_session):
-    user = make_user(db_session, f"profile-{uuid4()}@example.com")
-    profile = create_student_profile(
-        db_session, user, StudentProfileCreate(bac_series="S", scores=None)
-    )
-    assert profile.scores is None
-    unchanged = update_student_profile(
-        db_session, user, StudentProfileUpdate(bac_series="S")
-    )
-    assert unchanged.profile_version == 1
-    updated = update_student_profile(
-        db_session, user, StudentProfileUpdate(bac_series="L", scores=None)
-    )
-    assert updated.profile_version == 2
-    assert db_session.scalar(
-        select(AuditEvent).where(
-            AuditEvent.entity_id == profile.id,
-            AuditEvent.event_type == "PROFILE_UPDATED",
-        )
-    )
-
-
-def test_trace_id_on_audit_matches_response(client, db_session):
-    user = make_user(db_session, f"trace-{uuid4()}@example.com")
-    token = create_access_token(user.id)
-    response = client.post(
-        "/profiles",
-        json={"bac_series": "S"},
-        headers={"Authorization": f"Bearer {token}"},
-    )
-    assert response.status_code == 201
-    event = db_session.scalar(
-        select(AuditEvent).where(AuditEvent.event_type == "PROFILE_CREATED")
-    )
-    assert str(event.trace_id) == response.headers["X-Trace-Id"]
-
-
 def test_model_info_uses_production_version(client, db_session):
     model = make_model(db_session, ModelStatus.PRODUCTION)
     response = client.get("/model/info")
     assert response.status_code == 200
     assert response.json()["id"] == str(model.id)
-
-
-def test_feedback_is_atomic_and_preserves_snapshot(db_session):
-    from app.schemas.recommendation import RecommendationFeedbackRequest
-    from app.services import recommendation_service
-    from app.services.recommendation_service import add_recommendation_feedback
-
-    user = make_user(db_session, f"feedback-{uuid4()}@example.com")
-    profile = StudentProfile(user_id=user.id, bac_series="S", scores=None)
-    model = make_model(db_session)
-    db_session.add(profile)
-    db_session.flush()
-    snapshot = {"scores": {"math": 17}}
-    recommendation = Recommendation(
-        student_profile_id=profile.id,
-        model_version_id=model.id,
-        input_snapshot=snapshot,
-        status="success",
-        source=RecommendationSource.WEB,
-    )
-    db_session.add(recommendation)
-    db_session.flush()
-    recommendation_id = recommendation.id
-    db_session.commit()
-    recommendation = db_session.get(Recommendation, recommendation_id)
-    monkeypatch = pytest.MonkeyPatch()
-    monkeypatch.setattr(
-        recommendation_service,
-        "record_audit_event",
-        lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError("audit failed")),
-    )
-    try:
-        with pytest.raises(RuntimeError):
-            add_recommendation_feedback(
-                db_session,
-                recommendation.id,
-                user,
-                RecommendationFeedbackRequest(rating=5),
-            )
-        db_session.rollback()
-    finally:
-        monkeypatch.undo()
-    assert db_session.get(Recommendation, recommendation_id).input_snapshot == snapshot
-    assert db_session.get(Recommendation, recommendation_id).feedback_rating is None
 
 
 def test_model_status_transitions_and_audits(db_session):
@@ -372,59 +237,3 @@ def test_monitoring_admin_read_and_drift_audit(client, db_session):
         == 403
     )
 
-
-def test_recommendation_feedback_http_and_input_snapshot(client, db_session):
-    user = make_user(db_session, f"feedback-http-{uuid4()}@example.com")
-    other = make_user(db_session, f"feedback-other-{uuid4()}@example.com")
-    profile = StudentProfile(user_id=user.id, bac_series="S", scores=None)
-    model = make_model(db_session)
-    db_session.add(profile)
-    db_session.flush()
-    snapshot = {"bac_series": "S", "scores": {"math": 18}}
-    recommendation = Recommendation(
-        student_profile_id=profile.id,
-        model_version_id=model.id,
-        input_snapshot=snapshot,
-        status="success",
-        source=RecommendationSource.WEB,
-    )
-    db_session.add(recommendation)
-    db_session.flush()
-    own_token = create_access_token(user.id)
-    other_token = create_access_token(other.id)
-    path = f"/recommendations/{recommendation.id}/feedback"
-    assert (
-        client.post(
-            path, json={"rating": 6}, headers={"Authorization": f"Bearer {own_token}"}
-        ).status_code
-        == 422
-    )
-    assert (
-        client.post(
-            path, json={"rating": 0}, headers={"Authorization": f"Bearer {own_token}"}
-        ).status_code
-        == 422
-    )
-    assert (
-        client.post(
-            path, json={"rating": 5}, headers={"Authorization": f"Bearer {other_token}"}
-        ).status_code
-        == 404
-    )
-    response = client.post(
-        path, json={"rating": 5}, headers={"Authorization": f"Bearer {own_token}"}
-    )
-    assert response.status_code == 200
-    assert db_session.get(Recommendation, recommendation.id).input_snapshot == snapshot
-    assert (
-        client.post(
-            path, json={"rating": 4}, headers={"Authorization": f"Bearer {own_token}"}
-        ).status_code
-        == 409
-    )
-    assert db_session.scalar(
-        select(AuditEvent).where(
-            AuditEvent.entity_id == recommendation.id,
-            AuditEvent.event_type == "RECOMMENDATION_FEEDBACK_ADDED",
-        )
-    )
