@@ -14,11 +14,12 @@ python3 -m venv .venv
 ## Suivi MLflow et publication Hugging Face
 
 `src/train.py` compare les trois candidats, enregistre leurs métriques, puis
-stocke le pipeline sélectionné dans MLflow. Par défaut, les runs locaux sont
-dans `mlruns/` (ignoré par Git). Pour consulter l'interface :
+stocke le pipeline sélectionné dans MLflow. Par défaut, les métadonnées de
+tracking sont dans `mlflow.db` et les artefacts sont dans `mlruns/`; les deux
+sont ignorés par Git. Pour consulter l'interface :
 
 ```bash
-.venv/bin/python -m mlflow ui --backend-store-uri ./mlruns
+.venv/bin/python -m mlflow ui --backend-store-uri sqlite:///./mlflow.db
 ```
 
 Le tracking peut pointer vers un serveur MLflow avec `MLFLOW_TRACKING_URI`.
@@ -36,6 +37,30 @@ défaut; `HF_PRIVATE=false` rend le dépôt public. Depuis la racine de ce proje
 Le script publie `model.joblib`, `metrics.json` et la Model Card, puis
 télécharge le commit publié et vérifie que le modèle peut être rechargé.
 Chaque publication crée un commit consultable dans l'historique du dépôt Hub.
+
+## API FastAPI
+
+L'API autonome charge le modèle depuis le dépôt Hub privé au démarrage. Le
+token `HF_TOKEN` doit être présent dans `.env` ou dans l'environnement du
+processus. Pour utiliser l'artefact local pendant le développement, définir
+`MODEL_PATH=models/model.joblib`.
+
+```powershell
+..\.venv\Scripts\python.exe -m uvicorn api.main:app --reload
+```
+
+L'API écoute sur `http://127.0.0.1:8000`; Swagger est disponible sur
+`http://127.0.0.1:8000/docs`. Les tests d'endpoints utilisent le modèle
+entraîné localement :
+
+```powershell
+..\.venv\Scripts\python.exe -m unittest discover -s api\tests -v
+```
+
+`POST /predict` accepte `year`, `km_driven`, `mileage`, `engine`, `max_power`,
+`seats`, `brand`, `model`, `fuel`, `seller_type`, `transmission` et `owner`.
+Les champs techniques continus sont facultatifs car le pipeline applique
+l'imputation médiane apprise à l'entraînement. Le prix retourné est en INR.
 
 ## Notebooks
 

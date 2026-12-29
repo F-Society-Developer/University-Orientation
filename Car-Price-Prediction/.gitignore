@@ -3,7 +3,11 @@ __pycache__/
 models/*.joblib
 models/*.pkl
 mlruns/
+mlflow.db
+mlflow.db-shm
+mlflow.db-wal
 .env
+.cache/
 .ipynb_checkpoints/
 
 # Le .gitignore parent exclut les notebooks : on garde ceux de ce projet

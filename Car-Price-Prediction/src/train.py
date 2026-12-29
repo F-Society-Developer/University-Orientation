@@ -88,7 +88,8 @@ def main():
     metrics_path.write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # An MLflow run compares the candidates and stores the selected sklearn pipeline.
-    tracking_uri = os.getenv("MLFLOW_TRACKING_URI", (ROOT / "mlruns").resolve().as_uri())
+    default_tracking_uri = f"sqlite:///{(ROOT / 'mlflow.db').resolve().as_posix()}"
+    tracking_uri = os.getenv("MLFLOW_TRACKING_URI", default_tracking_uri)
     mlflow.set_tracking_uri(tracking_uri)
     mlflow.set_experiment(os.getenv("MLFLOW_EXPERIMENT_NAME", "car-price-prediction"))
     with mlflow.start_run(run_name="car-price-model-selection") as run:
@@ -114,16 +115,19 @@ def main():
         mlflow.log_metric("dataset_rows", len(df))
         mlflow.log_artifact(str(metrics_path))
         mlflow.log_artifact(str(model_path))
-        example = X_train.head(5)
+        example = X_train.head(5).copy()
+        for column in NUMERIC:
+            example[column] = example[column].astype("float64")
         signature = mlflow.models.infer_signature(
             example,
             fitted_models[best].predict(example),
         )
         mlflow.sklearn.log_model(
             fitted_models[best],
-            artifact_path="selected_model",
+            name="selected_model",
             signature=signature,
             input_example=example,
+            skops_trusted_types=["numpy.dtype", "sklearn.tree._tree.Tree"],
         )
         mlflow.set_tag("selected_model", best)
         print(f"MLflow run : {run.info.run_id} ({tracking_uri})")
