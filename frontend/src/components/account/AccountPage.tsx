@@ -5,9 +5,9 @@ import type { AccountMode } from "@/types/components";
 
 export default function AccountPage({ mode }: { mode: AccountMode }) {
   return (
-    <main className="band grid min-h-svh items-center gap-x-14 bg-white py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+    <main className="band grid min-h-svh items-center gap-x-14 bg-paper py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <AccountForm mode={mode} />
-      <div aria-hidden className="hidden overflow-hidden rounded-[120px_48px_48px_48px] bg-asphalt px-8 py-24 lg:block">
+      <div aria-hidden className="hidden overflow-hidden rounded-[120px_48px_48px_48px] bg-panel px-8 py-24 lg:block">
         <p className="wipe text-center font-display text-[min(7.4vw,6.4rem)] leading-[0.85] font-bold text-flame uppercase">
           {SITE_NAME}
         </p>
