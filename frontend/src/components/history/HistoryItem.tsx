@@ -18,14 +18,14 @@ export default function HistoryItem({ estimate }: { estimate: Estimate }) {
   const actual = estimate.actual_price === null ? null : Number(estimate.actual_price);
 
   return (
-    <li className="border-b-2 border-asphalt/20 py-6">
+    <li className="border-b-2 border-ink/20 py-6">
       <div className="grid gap-x-8 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div>
           <h2 className="font-display text-3xl leading-tight font-bold">
             {car.brand} {car.model}
           </h2>
           <p className="mt-1">{describeCar(car)}</p>
-          <p className="mt-1 text-[15px] text-asphalt/70">
+          <p className="mt-1 text-[15px] text-ink/70">
             <time dateTime={estimate.created_at}>{DATE.format(new Date(estimate.created_at))}</time>
           </p>
         </div>
