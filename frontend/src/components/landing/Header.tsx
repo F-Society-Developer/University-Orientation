@@ -9,11 +9,11 @@ const LINKS = [
 
 export default function Header() {
   return (
-    <header className="band flex items-center gap-x-8 bg-sun py-3">
+    <header className="band flex items-center gap-x-6 bg-sun py-3 whitespace-nowrap">
       <Link href="/" className="mr-auto font-display text-2xl font-bold">
         {SITE_NAME}
       </Link>
-      <nav aria-label="Sections" className="hidden gap-7 font-medium md:flex">
+      <nav aria-label="Sections" className="hidden gap-7 font-medium lg:flex">
         {LINKS.map(([href, label]) => (
           <a key={href} href={href} className="py-2 underline-offset-4 hover:underline">
             {label}
