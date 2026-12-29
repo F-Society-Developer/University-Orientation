@@ -66,14 +66,14 @@ export default function Hero() {
         </div>
       </div>
 
-      <p className="font-display text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight font-bold text-balance">
+      <p className="rise font-display text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight font-bold text-balance">
         Curieux de connaître le prix d&apos;une voiture&nbsp;? Ici, la réponse est rapide.
       </p>
-      <p className="mt-2 max-w-[52ch] text-lg">
+      <p className="rise mt-2 max-w-[52ch] text-lg [animation-delay:0.1s]">
         Estimez le prix de votre voiture d&apos;occasion avec un modèle entraîné
         sur 6&nbsp;925 annonces.
       </p>
-      <div className="mt-5 flex flex-wrap justify-center gap-4">
+      <div className="rise mt-5 flex flex-wrap justify-center gap-4 [animation-delay:0.2s]">
         <Link href={REGISTER_PATH} className="btn btn-primary btn-lg">
           Estimer ma voiture
           <svg viewBox="0 0 20 14" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
