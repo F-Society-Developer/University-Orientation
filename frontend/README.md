@@ -34,7 +34,8 @@ dans `backend/.env`.
 - `src/app/connexion/`, `src/app/inscription/`, `src/components/account/` : comptes
 - `src/app/api/` : relais vers le backend (catalogue, estimations, comptes) et cookie de session
 - `src/lib/api.ts` : appels au backend
-- `src/lib/queries.ts` : requêtes et cache (TanStack Query), à utiliser dans les composants plutôt que `api.ts`
+- `src/hooks/` : requêtes et mutations TanStack Query (`useCatalog`, `useEstimates`, `useAccount`) et logique des formulaires
+- `src/types/` : types des données (`api.ts`) et des composants (`components.ts`)
 - `src/components/landing/` : sections du landing
 - `src/lib/site.ts` : nom du site et liens
 - `src/data/estimates.json` : prix de la démo, calculés à l'avance avec le modèle de `Car-Price-Prediction`. À recalculer si le modèle change.
