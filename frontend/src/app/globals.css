@@ -315,6 +315,47 @@ body {
   pointer-events: none;
 }
 
+/* Étapes du formulaire : une route horizontale et la voiture qui avance */
+.progress-road {
+  position: relative;
+  height: 60px;
+  overflow: hidden;
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(90deg, #fff 0 22px, transparent 22px 44px) center / 100% 3px no-repeat,
+    #3a3c43;
+}
+
+.progress-stop {
+  position: absolute;
+  inset-block: 5px;
+  width: 30px;
+  translate: -50% 0;
+  background:
+    repeating-linear-gradient(var(--stripe, #fff) 0 5px, transparent 5px 10px),
+    #3a3c43;
+}
+
+.progress-stop[data-done="true"] {
+  --stripe: var(--color-flame);
+}
+
+/* Large comme la route : son décalage en % suit donc la largeur de la route */
+.progress-track {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.9s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+.progress-car {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 32px;
+  translate: -50% -50%;
+  rotate: 90deg;
+}
+
 /* Pied de page : la route se sépare en deux, au soleil couchant */
 .farewell {
   position: relative;
@@ -470,6 +511,7 @@ body {
   }
 
   .road-sign,
+  .progress-track,
   .needle,
   .odometer-roll,
   .btn,
