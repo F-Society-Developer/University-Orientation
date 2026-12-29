@@ -1,5 +1,8 @@
 export const SITE_NAME = "Fast and Curious";
 
+// Estimation sans compte.
+export const ESTIMATE_PATH = "/estimer";
+
 // Pages de la partie client.
 export const LOGIN_PATH = "/connexion";
 export const REGISTER_PATH = "/inscription";
