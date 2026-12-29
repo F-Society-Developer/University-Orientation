@@ -5,7 +5,7 @@ import LogoutButton from "@/components/account/LogoutButton";
 import HistoryItem from "@/components/history/HistoryItem";
 import Tire, { TireLoader } from "@/components/Tire";
 import { ApiError } from "@/lib/api";
-import { useHistory } from "@/lib/queries";
+import { useHistory } from "@/hooks/useEstimates";
 import { ESTIMATE_PATH, LOGIN_PATH, REGISTER_PATH } from "@/lib/site";
 
 export default function History() {
