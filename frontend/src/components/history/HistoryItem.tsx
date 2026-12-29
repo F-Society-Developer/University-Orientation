@@ -1,7 +1,7 @@
 import FeedbackForm from "@/components/estimate/FeedbackForm";
-import type { Estimate } from "@/lib/api";
 import { describeCar, thousands } from "@/lib/car";
 import { formatNumber } from "@/lib/site";
+import type { Estimate } from "@/types/api";
 
 const DATE = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short" });
 
