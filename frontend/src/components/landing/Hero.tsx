@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, useState, type PointerEvent } from "react";
-import { REGISTER_PATH, SITE_NAME } from "@/lib/site";
+import { ESTIMATE_PATH, REGISTER_PATH, SITE_NAME } from "@/lib/site";
 
 const SIZE = { width: 1774, height: 887, sizes: "(min-width: 1200px) 1150px, 100vw" };
 
@@ -77,9 +77,9 @@ export default function Hero() {
             <path d="M1 7h17M12 1l6 6-6 6" />
           </svg>
         </Link>
-        <a href="#essai" className="btn btn-ghost btn-lg">
+        <Link href={ESTIMATE_PATH} className="btn btn-ghost btn-lg">
           Essayer sans compte
-        </a>
+        </Link>
       </div>
     </section>
   );
