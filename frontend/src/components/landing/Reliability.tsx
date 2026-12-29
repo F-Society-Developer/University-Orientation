@@ -8,13 +8,13 @@ export default function Reliability() {
     <section id="fiabilite" className="band bg-asphalt py-16 text-white md:py-24">
       <div className="grid gap-x-16 gap-y-10 lg:grid-cols-2">
         <div>
-          <p className="font-display text-[clamp(5rem,13vw,10rem)] leading-[0.85] font-bold text-flame">
+          <p data-reveal="wipe" className="font-display text-[clamp(5rem,13vw,10rem)] leading-[0.85] font-bold text-flame">
             11,4&nbsp;%
           </p>
-          <h2 className="mt-5 max-w-[26ch] font-display text-3xl leading-tight font-bold">
+          <h2 data-reveal="rise" className="mt-5 max-w-[26ch] font-display text-3xl leading-tight font-bold">
             Une estimation sur deux tombe plus près que ça du prix affiché
           </h2>
-          <p className="mt-3 max-w-[50ch]">
+          <p data-reveal="rise" className="mt-3 max-w-[50ch]">
             Mesuré sur 1&nbsp;385 annonces que le modèle n&apos;avait jamais vues.
           </p>
         </div>
@@ -26,7 +26,7 @@ export default function Reliability() {
                 <p className="flex justify-between gap-4 font-medium">
                   {label} <span className="tabular-nums">{text}</span>
                 </p>
-                <div className={`mt-1.5 h-9 ${i === 1 ? "bg-flame" : "bg-white"}`} style={{ width: `${(value / 268721) * 100}%` }} />
+                <div data-reveal="grow" className={`mt-1.5 h-9 ${i === 1 ? "bg-flame" : "bg-white"}`} style={{ width: `${(value / 268721) * 100}%` }} />
               </li>
             ))}
           </ul>
