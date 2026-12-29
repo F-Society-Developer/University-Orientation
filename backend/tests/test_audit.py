@@ -35,7 +35,7 @@ def test_record_audit_event_flushes_without_commit(monkeypatch):
 
     event = record_audit_event(
         db,
-        event_type=AuditEventType.FIELD_CREATED,
+        event_type=AuditEventType.PREDICTION_CREATED,
         new_values={"password": "secret", "name": "Math"},
     )
 

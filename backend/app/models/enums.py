@@ -46,18 +46,6 @@ class PredictionSource(str, Enum):
     BATCH = "batch"
 
 
-class RecommendationStatus(str, Enum):
-    PENDING = "pending"
-    SUCCESS = "success"
-    FAILED = "failed"
-
-
-class RecommendationSource(str, Enum):
-    WEB = "web"
-    API = "api"
-    BATCH = "batch"
-
-
 user_role_enum = SQLEnum(
     UserRole,
     name="user_role_enum",
@@ -82,20 +70,6 @@ training_type_enum = SQLEnum(
 environment_enum = SQLEnum(
     Environment,
     name="environment_enum",
-    metadata=Base.metadata,
-    values_callable=enum_values,
-)
-
-recommendation_status_enum = SQLEnum(
-    RecommendationStatus,
-    name="recommendation_status_enum",
-    metadata=Base.metadata,
-    values_callable=enum_values,
-)
-
-recommendation_source_enum = SQLEnum(
-    RecommendationSource,
-    name="recommendation_source_enum",
     metadata=Base.metadata,
     values_callable=enum_values,
 )

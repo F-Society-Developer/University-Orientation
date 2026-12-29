@@ -15,13 +15,8 @@ from app.api.routes.admin_stats import router as admin_stats_router
 from app.api.routes.admin_users import router as admin_users_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.catalog import router as catalog_router
-from app.api.routes.fields import router as fields_router
 from app.api.routes.model_info import router as model_info_router
 from app.api.routes.predictions import router as predictions_router
-from app.api.routes.profiles import router as profiles_router
-from app.api.routes.recommendations import (
-    router as recommendations_router,
-)
 from app.core.trace import (
     bind_trace_id,
     reset_trace_id,
@@ -60,13 +55,10 @@ async def trace_id_middleware(
 
 # routes
 app.include_router(auth_router)
-app.include_router(profiles_router)
-app.include_router(fields_router)
 app.include_router(catalog_router)
 app.include_router(predictions_router)
 app.include_router(admin_users_router)
 app.include_router(admin_models_router)
-app.include_router(recommendations_router)
 app.include_router(admin_monitoring_router)
 app.include_router(admin_audit_events_router)
 app.include_router(admin_stats_router)
