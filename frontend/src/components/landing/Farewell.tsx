@@ -99,16 +99,11 @@ function layout(width: number, height: number) {
 
   // Les pointillés reprennent une fois les deux branches bien séparées.
   const apart = forkAt + (routes[0].at(-1)!.d - forkAt) * 0.42;
-  const signs = routes.map((points, i) => {
-    const p = points.reduce((a, b) => (Math.abs(b.x - w(0.8)) < Math.abs(a.x - w(0.8)) ? b : a));
-    return { x: p.x, y: p.y + (i ? -1 : 1) * (to / 2 + 30) };
-  });
   return {
     wide,
     routes,
     forkAt,
     breadth,
-    signs,
     layers: [1, 0.91, 0.84].map((part) => routes.map((points) => ribbon(points, part))),
     dashes: [
       line(routes[0].filter((p) => p.d <= forkAt)),
@@ -221,15 +216,6 @@ export default function Farewell() {
           <path key={i} d={d} fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="20 18" />
         ))}
       </svg>
-      {["Vendre", "Acheter"].map((label, i) => (
-        <span
-          key={label}
-          className="farewell-sign"
-          style={{ left: `${map.signs[i].x.toFixed(1)}px`, top: `${map.signs[i].y.toFixed(1)}px` }}
-        >
-          {label}
-        </span>
-      ))}
       <TopCar ref={first} className="farewell-car" color="#fff" />
       <TopCar ref={second} className="farewell-car" />
     </div>
