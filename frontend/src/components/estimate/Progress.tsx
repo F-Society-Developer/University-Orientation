@@ -1,15 +1,8 @@
 import TopCar from "@/components/landing/TopCar";
+import type { ProgressProps } from "@/types/components";
 
 /** Route horizontale : la voiture avance d'une étape à l'autre. */
-export default function Progress({
-  steps,
-  current,
-  onSelect,
-}: {
-  steps: readonly string[];
-  current: number;
-  onSelect: (step: number) => void;
-}) {
+export default function Progress({ steps, current, onSelect }: ProgressProps) {
   const at = (i: number) => `${((i + 0.5) / steps.length) * 100}%`;
 
   return (
