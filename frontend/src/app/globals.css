@@ -511,7 +511,7 @@ body {
 }
 
 .hero {
-  --car: min(1150px, calc((100svh - 270px) * 2), calc(100vw - 40px));
+  --car: min(1150px, calc((100svh - 325px) * 2), calc(100vw - 40px));
 }
 
 /* Le nom passe derrière la voiture : le bas des lettres est caché par le toit */
