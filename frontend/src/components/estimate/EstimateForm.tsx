@@ -50,7 +50,7 @@ export default function EstimateForm() {
   }
 
   const title = !estimate.isPending && (
-    <h1 ref={heading} tabIndex={-1} className="title outline-none!" style={{ boxShadow: "none" }}>
+    <h1 key={`title-${step}`} ref={heading} tabIndex={-1} className="title wipe outline-none!" style={{ boxShadow: "none" }}>
       {TITLES[step]}
     </h1>
   );
@@ -75,9 +75,13 @@ export default function EstimateForm() {
       ) : (
         <form onSubmit={submit} className="mt-10">
           {title}
-          {step === 0 && <CarStep form={form} />}
-          {step === 1 && <UsageStep form={form} />}
-          {step === 2 && !estimate.isPending && <TechnicalStep form={form} />}
+          {!estimate.isPending && (
+            <div key={`step-${step}`} className="rise">
+              {step === 0 && <CarStep form={form} />}
+              {step === 1 && <UsageStep form={form} />}
+              {step === 2 && <TechnicalStep form={form} />}
+            </div>
+          )}
           {estimate.isPending && <TireLoader text="Calcul du prix…" />}
 
           <div role="alert">
