@@ -5,10 +5,10 @@ const RESULTS: [string, number, string][] = [
 
 export default function Reliability() {
   return (
-    <section id="fiabilite" className="band bg-sun py-16 md:py-24">
+    <section id="fiabilite" className="band bg-asphalt py-16 text-white md:py-24">
       <div className="grid gap-x-16 gap-y-10 lg:grid-cols-2">
         <div>
-          <p className="font-display text-[clamp(5rem,13vw,10rem)] leading-[0.85] font-bold">
+          <p className="font-display text-[clamp(5rem,13vw,10rem)] leading-[0.85] font-bold text-flame">
             11,4&nbsp;%
           </p>
           <h2 className="mt-5 max-w-[26ch] font-display text-3xl leading-tight font-bold">
@@ -21,12 +21,12 @@ export default function Reliability() {
         <div className="self-end">
           <h3 className="font-display text-2xl font-bold">Erreur moyenne, en roupies</h3>
           <ul className="mt-4 space-y-5">
-            {RESULTS.map(([label, value, text]) => (
+            {RESULTS.map(([label, value, text], i) => (
               <li key={label}>
                 <p className="flex justify-between gap-4 font-medium">
                   {label} <span className="tabular-nums">{text}</span>
                 </p>
-                <div className="mt-1.5 h-9 bg-asphalt" style={{ width: `${(value / 268721) * 100}%` }} />
+                <div className={`mt-1.5 h-9 ${i === 1 ? "bg-flame" : "bg-white"}`} style={{ width: `${(value / 268721) * 100}%` }} />
               </li>
             ))}
           </ul>

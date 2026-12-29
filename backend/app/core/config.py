@@ -34,3 +34,6 @@ SMTP_FROM_NAME = os.getenv(
     "SMTP_FROM_NAME",
     "Car Price",
 )
+
+# Testing only: every request acts as a built-in admin, without any token.
+AUTH_DISABLED = os.getenv("AUTH_DISABLED", "false").strip().lower() == "true"

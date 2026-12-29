@@ -1,3 +1,4 @@
+import logging
 from uuid import UUID, uuid4
 
 from fastapi import FastAPI, Request
@@ -17,6 +18,7 @@ from app.api.routes.auth import router as auth_router
 from app.api.routes.catalog import router as catalog_router
 from app.api.routes.model_info import router as model_info_router
 from app.api.routes.predictions import router as predictions_router
+from app.core import config
 from app.core.trace import (
     bind_trace_id,
     reset_trace_id,
@@ -26,6 +28,11 @@ app = FastAPI(
     title="Car Price API",
     version="1.0.0",
 )
+
+if config.AUTH_DISABLED:
+    logging.getLogger("uvicorn.error").warning(
+        "AUTH_DISABLED is on: anyone can use every endpoint as admin."
+    )
 
 
 @app.middleware("http")

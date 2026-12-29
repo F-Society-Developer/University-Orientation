@@ -5,10 +5,9 @@
   --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
   --font-marker: var(--font-permanent-marker), cursive;
 
-  --color-sun: #ffc629;
   --color-asphalt: #17181c;
   --color-tarmac: #2b2d33;
-  --color-signal: #c92a1b;
+  --color-flame: #ee6400;
 }
 
 :root {
@@ -28,8 +27,10 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-signal);
+  /* double anneau, visible sur fond clair comme sur fond foncé */
+  outline: 3px solid var(--color-asphalt);
   outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
 }
 
 /* Bande pleine largeur, contenu limité à 1200 px */
@@ -40,8 +41,9 @@ body {
 .title {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
   line-height: 1.05;
+  text-transform: uppercase;
   text-wrap: balance;
 }
 
@@ -49,11 +51,510 @@ body {
   width: 100%;
   height: 44px;
   background: transparent;
-  accent-color: var(--color-asphalt);
+  accent-color: var(--color-flame);
   cursor: pointer;
 }
 
+/* Dans une couche, pour que les classes Tailwind gardent la priorité */
+@layer components {
+  /* Boutons inclinés ; au survol, une couleur balaie le fond de gauche à droite */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    min-height: 46px;
+    padding: 0.5rem 1.2rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color 0.25s;
+  }
+
+  .btn::before,
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 5px;
+    transform: skewX(-14deg);
+  }
+
+  .btn::after {
+    transform: skewX(-14deg) scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .btn:hover::after,
+  .btn:focus-visible::after,
+  .btn:has(:checked)::after {
+    transform: skewX(-14deg) scaleX(1);
+  }
+
+  .btn:active {
+    translate: 0 1px;
+  }
+
+  .btn-primary::before {
+    background: var(--color-flame);
+  }
+
+  .btn-primary::after {
+    background: var(--color-asphalt);
+  }
+
+  .btn-primary:hover,
+  .btn-primary:focus-visible {
+    color: #fff;
+  }
+
+  .btn-ghost::before {
+    border: 2px solid var(--color-asphalt);
+  }
+
+  .btn-ghost::after {
+    background: var(--color-flame);
+  }
+
+  .btn:has(:focus-visible) {
+    outline: 3px solid var(--color-asphalt);
+    outline-offset: 5px;
+  }
+
+  /* Sur fond orange */
+  .btn-dark {
+    color: #fff;
+  }
+
+  .btn-dark::before {
+    background: var(--color-asphalt);
+  }
+
+  .btn-dark::after {
+    background: #fff;
+  }
+
+  .btn-dark:hover,
+  .btn-dark:focus-visible {
+    color: var(--color-asphalt);
+  }
+
+  /* Sur fond noir */
+  .btn-light::before {
+    border: 2px solid #fff;
+  }
+
+  .btn-light::after {
+    background: #fff;
+  }
+
+  .btn-light:hover,
+  .btn-light:focus-visible {
+    color: var(--color-asphalt);
+  }
+
+  .btn-lg {
+    min-height: 54px;
+    padding-inline: 1.9rem;
+    font-size: 1.125rem;
+  }
+
+  .btn svg {
+    width: 1.1em;
+    transition: translate 0.25s;
+  }
+
+  .btn:hover svg {
+    translate: 5px 0;
+  }
+
+  /* Liens du menu : trait orange qui se dessine au survol */
+  .nav-link {
+    padding-block: 0.5rem;
+    background: linear-gradient(var(--color-flame), var(--color-flame)) no-repeat left
+      calc(100% - 4px) / 0 3px;
+    transition: background-size 0.25s;
+  }
+
+  .nav-link:hover,
+  .nav-link:focus-visible {
+    background-size: 100% 3px;
+  }
+}
+
+/* Tableau de bord : aiguille et compteur à rouleaux */
+.needle {
+  transform-origin: 150px 150px;
+  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.odometer {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 5px;
+  background: #3a3c43;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+.odometer-cell {
+  width: 24px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: linear-gradient(#0c0d0f, #34363d 50%, #0c0d0f);
+  color: #fff;
+  text-align: center;
+}
+
+.odometer-roll,
+.odometer-roll > span {
+  display: block;
+}
+
+.odometer-roll {
+  transition: transform 0.45s cubic-bezier(0.3, 0.9, 0.4, 1);
+}
+
+/* Champ posé sur le compteur : invisible, sauf pendant la saisie */
+.odometer-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: 5px;
+  background: #fff;
+  color: var(--color-asphalt);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+  cursor: text;
+  opacity: 0;
+}
+
+.odometer-input:focus {
+  opacity: 1;
+  outline: 3px solid var(--color-flame);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.odometer:has(+ .odometer-input:hover) {
+  box-shadow: 0 0 0 2px var(--color-flame);
+}
+
+/* Route de progression, du hero au pied de page (masquée sur téléphone) */
+.road-zone {
+  position: relative;
+}
+
+.road-rail {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .road-zone .band {
+    padding-left: max(116px, calc((100vw - 1200px) / 2));
+  }
+
+  .road-rail {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    left: 6px;
+    z-index: 20;
+    width: 96px;
+  }
+}
+
+.road {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+/* Passage piéton */
+.road-stop {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  translate: -50% -50%;
+}
+
+.road-crossing {
+  position: absolute;
+  inset: 12px 4px;
+  background:
+    repeating-linear-gradient(90deg, var(--stripe, #fff) 0 4px, transparent 4px 8px),
+    #3a3c43;
+}
+
+.road-stop[aria-current] {
+  --stripe: var(--color-flame);
+}
+
+.road-sign {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  translate: -6px -50%;
+  padding: 1px 10px;
+  border: 2px solid var(--color-asphalt);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--color-asphalt);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    translate 0.2s;
+}
+
+.road-stop:hover .road-sign,
+.road-stop:focus-visible .road-sign {
+  opacity: 1;
+  translate: 0 -50%;
+}
+
+/* Assez de marge : le panneau de la section actuelle reste affiché */
+@media (min-width: 1620px) {
+  .road-stop[aria-current] .road-sign {
+    opacity: 1;
+    translate: 0 -50%;
+  }
+}
+
+.road-car {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 19px;
+  pointer-events: none;
+}
+
+/* Étapes du formulaire : une route horizontale et la voiture qui avance */
+.progress-road {
+  position: relative;
+  height: 60px;
+  overflow: hidden;
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(90deg, #fff 0 22px, transparent 22px 44px) center / 100% 3px no-repeat,
+    #3a3c43;
+}
+
+.progress-stop {
+  position: absolute;
+  inset-block: 5px;
+  width: 30px;
+  translate: -50% 0;
+  background:
+    repeating-linear-gradient(var(--stripe, #fff) 0 5px, transparent 5px 10px),
+    #3a3c43;
+}
+
+.progress-stop[data-done="true"] {
+  --stripe: var(--color-flame);
+}
+
+/* Large comme la route : son décalage en % suit donc la largeur de la route */
+.progress-track {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.9s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+.progress-car {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 32px;
+  translate: -50% -50%;
+  rotate: 90deg;
+}
+
+/* Pied de page : la route se sépare en deux, au soleil couchant */
+.farewell {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: max(100svh, 640px);
+  overflow: hidden;
+  background: linear-gradient(100deg, var(--color-flame), #ff9a3d);
+}
+
+@media (min-width: 768px) {
+  .farewell.band {
+    padding-left: max(116px, calc((100vw - 1200px) / 2));
+  }
+}
+
+.farewell-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.farewell-car {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  visibility: hidden;
+}
+
+.farewell-sign {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 2px 14px;
+  border: 2px solid var(--color-asphalt);
+  border-radius: 5px;
+  background: #fff;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+/* Hero : un cercle autour du pointeur efface la carrosserie et montre le squelette */
+@property --reveal {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.hero {
+  --car: min(1150px, calc((100svh - 270px) * 2), calc(100vw - 40px));
+}
+
+/* Le nom passe derrière la voiture : le bas des lettres est caché par le toit */
+.hero-name {
+  margin-bottom: calc(var(--car) * -0.122);
+  font-size: min(calc(var(--car) * 0.2), 13.6vw);
+  line-height: 0.8;
+  white-space: nowrap;
+}
+
+/* Chaque mot monte depuis le bas de sa ligne */
+.hero-word {
+  display: inline-block;
+  clip-path: inset(-0.2em -0.1em -0.02em);
+}
+
+.hero-word > span {
+  display: inline-block;
+  animation: word-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes word-up {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+/* Puis la voiture arrive par la droite ; les roues suivent le même rythme */
+.xray {
+  animation: drive-in 2s cubic-bezier(0.15, 0.6, 0.25, 1) 1.2s backwards;
+}
+
+@keyframes drive-in {
+  from {
+    transform: translateX(calc(50vw + 55%));
+  }
+}
+
+.wheel {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: radial-gradient(var(--rx) var(--ry) at var(--cx) var(--cy), #000 88%, transparent);
+}
+
+.wheel img {
+  transform-origin: var(--cx) var(--cy);
+  animation: wheel-spin 2s cubic-bezier(0.15, 0.6, 0.25, 1) 1.2s backwards;
+}
+
+/* Positions mesurées dans hero.png ; --k : largeur / hauteur de la jante */
+.wheel-front {
+  --cx: 55.69%;
+  --cy: 71.82%;
+  --rx: 5.07%;
+  --ry: 17.14%;
+  --k: 0.592;
+}
+
+.wheel-rear {
+  --cx: 94.53%;
+  --cy: 61.33%;
+  --rx: 2.42%;
+  --ry: 12.63%;
+  --k: 0.384;
+}
+
+@keyframes wheel-spin {
+  from {
+    transform: scaleX(var(--k)) rotate(720deg) scaleX(calc(1 / var(--k)));
+  }
+  to {
+    transform: scaleX(var(--k)) rotate(0deg) scaleX(calc(1 / var(--k)));
+  }
+}
+
+.xray {
+  width: var(--car);
+  --reveal: 0px;
+  --spot: circle var(--reveal) at var(--x, 50%) var(--y, 50%);
+  touch-action: pan-y;
+  transition: --reveal 0.35s ease-out;
+}
+
+.xray[data-active="true"] {
+  --reveal: clamp(80px, 13vw, 190px);
+}
+
+.xray-body {
+  mask-image: radial-gradient(var(--spot), transparent 88%, #000 100%);
+}
+
+.xray-skeleton {
+  mask-image: radial-gradient(var(--spot), #000 88%, transparent 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .xray {
+    transition: none;
+  }
+
+  .road-sign,
+  .progress-track,
+  .needle,
+  .odometer-roll,
+  .btn,
+  .btn::after,
+  .btn svg,
+  .nav-link {
+    transition: none;
+  }
+
+  .xray,
+  .hero-word > span,
+  .wheel img {
+    animation: none;
+  }
+
   html {
     scroll-behavior: auto;
   }

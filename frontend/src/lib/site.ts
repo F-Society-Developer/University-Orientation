@@ -1,4 +1,7 @@
-export const SITE_NAME = "Prix d'occase";
+export const SITE_NAME = "Fast and Curious";
+
+// Estimation sans compte.
+export const ESTIMATE_PATH = "/estimer";
 
 // Pages de la partie client.
 export const LOGIN_PATH = "/connexion";

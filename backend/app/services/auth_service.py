@@ -1,5 +1,7 @@
+import secrets
 from datetime import UTC, datetime
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.audit_events import AuditEventType
@@ -233,4 +235,30 @@ def create_user_by_admin(
         db.commit()
         raise EmailSendError()
 
+    return user
+
+
+AUTH_DISABLED_EMAIL = "auth-disabled@example.com"
+
+
+def get_auth_disabled_user(db: Session) -> User:
+    """The admin account used when AUTH_DISABLED is on, created on first use."""
+    user = get_user_by_email(db, AUTH_DISABLED_EMAIL)
+    if user is not None:
+        return user
+
+    user = User(
+        email=AUTH_DISABLED_EMAIL,
+        # random and never shown: this account cannot be used to log in
+        password_hash=hash_password(secrets.token_urlsafe(32)),
+        role=UserRole.ADMIN,
+        email_verified_at=datetime.now(UTC),
+    )
+    db.add(user)
+    try:
+        db.commit()
+    except IntegrityError:  # created by a concurrent request
+        db.rollback()
+        return get_user_by_email(db, AUTH_DISABLED_EMAIL)
+    db.refresh(user)
     return user

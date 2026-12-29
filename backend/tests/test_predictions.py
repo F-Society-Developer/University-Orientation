@@ -1,9 +1,12 @@
+from decimal import Decimal
 from uuid import uuid4
 
+import pytest
 from sqlalchemy import select
 
 from app.models.audit_event import AuditEvent
 from app.models.enums import UserRole
+from app.services import prediction_service
 from app.services.token_service import create_access_token
 from tests.test_backend_integration import make_user
 
@@ -17,6 +20,14 @@ CAR = {
     "transmission": "Manual",
     "owner": "First Owner",
 }
+
+
+@pytest.fixture(autouse=True)
+def fixed_rate(monkeypatch):
+    """No network in tests."""
+    monkeypatch.setattr(
+        prediction_service, "get_inr_to_mga_rate", lambda: Decimal("50")
+    )
 
 
 def headers(user):
@@ -46,7 +57,11 @@ def test_predict_history_feedback_and_stats(client, db_session):
     created = client.post("/predictions", json=CAR, headers=headers(user))
     assert created.status_code == 201, created.text
     body = created.json()
-    assert float(body["predicted_price"]) > 0
+    assert body["currency"] == "INR"
+    assert float(body["predicted_price_mga"]) == pytest.approx(
+        float(body["predicted_price"]) * 50
+    )
+    assert float(body["exchange_rate"]) == 50
     assert body["input_snapshot"]["engine"] > 0
     assert db_session.scalar(
         select(AuditEvent).where(AuditEvent.event_type == "PREDICTION_CREATED")
