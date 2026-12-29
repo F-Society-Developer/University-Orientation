@@ -9,7 +9,7 @@ const STEPS = [
 
 export default function Steps() {
   return (
-    <section id="etapes" className="band bg-flame py-16 md:py-24">
+    <section id="etapes" className="band road-right bg-flame py-16 md:py-24">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <h2 data-reveal="wipe" className="title max-w-[18ch]">Une estimation complète en trois étapes</h2>
         <Link href={REGISTER_PATH} className="btn btn-dark btn-lg">
