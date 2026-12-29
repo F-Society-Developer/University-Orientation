@@ -23,7 +23,7 @@ from app.core.trace import (
 )
 
 app = FastAPI(
-    title="Orientation API",
+    title="Car Price API",
     version="1.0.0",
 )
 
