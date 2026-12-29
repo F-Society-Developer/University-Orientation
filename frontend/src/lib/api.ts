@@ -40,6 +40,16 @@ export type Estimate = {
 
 export type Feedback = { rating?: number; actual_price?: number; comment?: string };
 
+export type Account = { email: string; first_name: string | null };
+
+export type Registration = { email: string; password: string; first_name?: string; last_name?: string };
+
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 async function call<T>(path: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
@@ -54,15 +64,13 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 
   const data = await response.json().catch(() => null);
   if (response.ok) return data as T;
-  if (response.status === 401) {
-    throw new Error("L'estimation sans compte n'est pas activée sur ce serveur.");
-  }
   // FastAPI renvoie une liste quand la saisie est refusée, un texte sinon.
-  if (typeof data?.detail === "string") throw new Error(data.detail);
-  throw new Error(
+  if (typeof data?.detail === "string") throw new ApiError(data.detail, response.status);
+  throw new ApiError(
     response.status === 422
-      ? "Une valeur est hors limites. Vérifiez votre saisie."
+      ? "Une valeur n'est pas acceptée. Vérifiez votre saisie."
       : "Une erreur est survenue. Réessayez dans un instant.",
+    response.status,
   );
 }
 
@@ -76,3 +84,11 @@ export const getCar = (brand: string, model: string) =>
 export const createEstimate = (data: EstimateRequest) => call<Estimate>("/predictions", data);
 export const sendFeedback = (id: string, data: Feedback) =>
   call<Estimate>(`/predictions/${id}/feedback`, data);
+
+/** null pour un visiteur sans compte. */
+export const getAccount = () => call<Account | null>("/auth/me");
+export const register = (data: Registration) => call<Account>("/auth/register", data);
+export const verifyEmail = (email: string, otp: string) => call("/auth/verify-email", { email, otp });
+export const resendCode = (email: string) => call("/auth/resend-otp", { email });
+export const login = (email: string, password: string) => call("/auth/login", { email, password });
+export const logout = () => call("/auth/logout", {});
