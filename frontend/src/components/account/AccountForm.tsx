@@ -32,14 +32,14 @@ export default function AccountForm({ mode }: { mode: AccountMode }) {
         </svg>
         Accueil
       </Link>
-      <h1 ref={heading} tabIndex={-1} className="title outline-none!" style={{ boxShadow: "none" }}>
+      <h1 key={`title-${title}`} ref={heading} tabIndex={-1} className="title wipe outline-none!" style={{ boxShadow: "none" }}>
         {title}
       </h1>
 
-      <form onSubmit={(event) => {
+      <form key={`form-${title}`} onSubmit={(event) => {
           event.preventDefault();
           submit();
-        }} className="mt-6 space-y-5">
+        }} className="rise mt-6 space-y-5">
         {askCode ? (
           <>
             <p className="text-lg">
