@@ -11,7 +11,7 @@ const FACTORS: [string, number][] = [
 
 export default function Factors() {
   return (
-    <section id="facteurs" className="band grid gap-x-16 gap-y-8 py-16 md:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <section id="facteurs" className="band road-right grid gap-x-16 gap-y-8 py-16 md:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div>
         <h2 data-reveal="wipe" className="title">L&apos;année et la puissance pèsent le plus lourd</h2>
         <p data-reveal="rise" className="mt-4 max-w-[48ch]">
