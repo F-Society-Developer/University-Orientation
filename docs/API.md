@@ -105,7 +105,7 @@ All endpoints below require an admin account.
 | POST | `/admin/users/{id}/password` | Body: `password` (8 to 128 characters). Already issued tokens stay valid until they expire. |
 | POST | `/admin/users/{id}/verify-email` | Marks the e-mail as verified without a code. |
 | DELETE | `/admin/users/{id}` | Permanently deletes the account and its predictions. Audit events are kept, without the actor reference. Disabling is the reversible alternative. |
-| POST | `/admin/users` | Creates an account. Body: `email`, `password` (8 characters minimum), `role` (`student`, `Master`, `admin`), optional names. The user still has to verify the e-mail. `409` e-mail already used, `503` user created but e-mail not sent. |
+| POST | `/admin/users` | Creates an account. Body: `email`, `password` (8 characters minimum), `role` (`user`, `admin`), optional names. The user still has to verify the e-mail. `409` e-mail already used, `503` user created but e-mail not sent. |
 
 Unknown accounts return `404`. Admins cannot change their own role, disable or delete themselves (`409`).
 
