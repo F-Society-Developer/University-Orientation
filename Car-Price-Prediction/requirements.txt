@@ -6,3 +6,5 @@ scipy
 matplotlib>=3.10
 ipykernel
 nbconvert
+mlflow==3.19.0
+huggingface-hub>=0.30,<3
