@@ -18,7 +18,7 @@ export default function UsageStep({ form }: { form: EstimateFormState }) {
       <p className="mt-4 max-w-[60ch] text-lg">
         Tournez les aiguilles, ou cliquez sur un compteur pour taper la valeur exacte.
       </p>
-      <div className="mt-8 grid gap-x-10 gap-y-12 rounded-[36px] bg-asphalt px-5 py-10 text-white md:grid-cols-2 md:rounded-[120px_120px_48px_48px] md:px-14">
+      <div className="mt-8 grid gap-x-10 gap-y-12 rounded-[36px] bg-panel px-5 py-10 text-white md:grid-cols-2 md:rounded-[120px_120px_48px_48px] md:px-14">
         <Gauge
           id="km"
           label="Kilométrage"
