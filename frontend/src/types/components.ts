@@ -101,3 +101,15 @@ export type AccountFields = {
   password: string;
   code: string;
 };
+
+/** Route du landing, tracée à travers les sections. */
+export type RoadMap = {
+  width: number;
+  height: number;
+  points: RoadPoint[];
+  path: string;
+  /** Hauteurs où la route traverse la page. */
+  crossings: number[];
+  /** Distances des passages piétons, un par section. */
+  stops: number[];
+};
