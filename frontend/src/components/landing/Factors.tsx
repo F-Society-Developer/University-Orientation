@@ -28,7 +28,7 @@ export default function Factors() {
               <span className="flex items-center gap-2">
                 <span
                   data-reveal="grow"
-                  className={`h-7 rounded-r ${i < 2 ? "bg-flame" : "bg-asphalt"}`}
+                  className={`h-7 rounded-r ${i < 2 ? "bg-flame" : "bg-ink"}`}
                   style={{ width: `${(value / 136.4) * 82}%` }}
                 />
                 <span className="tabular-nums">{value.toFixed(1).replace(".", ",")}</span>
@@ -36,7 +36,7 @@ export default function Factors() {
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-[15px] text-neutral-600">
+        <p className="mt-4 text-[15px] text-ink/70">
           Hausse de l&apos;erreur moyenne, en milliers de roupies.
         </p>
       </div>
