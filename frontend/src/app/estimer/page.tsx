@@ -16,9 +16,7 @@ export default function EstimatePage() {
       <main className="band min-h-[calc(100svh-70px)] bg-white pt-8 pb-20 md:pt-12">
         <EstimateForm />
       </main>
-      <footer>
-        <SiteFooter />
-      </footer>
+      <SiteFooter />
     </>
   );
 }
