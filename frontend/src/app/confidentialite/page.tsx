@@ -43,7 +43,7 @@ const SECTIONS = [
     content: (
       <p>
         Un seul cookie, nommé « session », vous garde connecté pendant 60 minutes. Il disparaît quand vous vous
-        déconnectez. Le site n&apos;utilise ni publicité ni outil de mesure d&apos;audience.
+        déconnectez. Le choix du mode clair ou sombre reste dans votre navigateur. Le site n&apos;utilise ni publicité ni outil de mesure d&apos;audience.
       </p>
     ),
   },
