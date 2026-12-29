@@ -7,10 +7,10 @@ export default function Footer() {
       <div className="flex flex-wrap items-center justify-between gap-8">
         <h2 className="title max-w-[20ch]">Une voiture à vendre ou à acheter&nbsp;?</h2>
         <div className="flex flex-wrap items-center gap-6">
-          <Link href={REGISTER_PATH} className="rounded-md bg-sun px-5 py-3 font-semibold text-asphalt hover:bg-white">
+          <Link href={REGISTER_PATH} className="btn btn-primary btn-lg text-asphalt hover:text-white">
             Créer un compte
           </Link>
-          <Link href={LOGIN_PATH} className="py-3 font-medium underline underline-offset-4">
+          <Link href={LOGIN_PATH} className="btn btn-light btn-lg">
             Se connecter
           </Link>
         </div>
