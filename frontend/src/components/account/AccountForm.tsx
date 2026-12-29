@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 import Tire from "@/components/Tire";
 import { useAccountForm } from "@/hooks/useAccountForm";
 import { ESTIMATE_PATH, LOGIN_PATH, REGISTER_PATH } from "@/lib/site";
@@ -26,12 +27,15 @@ export default function AccountForm({ mode }: { mode: AccountMode }) {
 
   return (
     <div className="mx-auto w-full max-w-[460px] py-6">
-      <Link href="/" className="mb-5 inline-flex min-h-11 items-center gap-2 font-semibold">
-        <svg viewBox="0 0 20 14" width="18" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
-          <path d="M19 7H2M8 1L2 7l6 6" />
-        </svg>
-        Accueil
-      </Link>
+      <div className="mb-5 flex items-center justify-between">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-semibold">
+          <svg viewBox="0 0 20 14" width="18" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+            <path d="M19 7H2M8 1L2 7l6 6" />
+          </svg>
+          Accueil
+        </Link>
+        <ThemeToggle />
+      </div>
       <h1 key={`title-${title}`} ref={heading} tabIndex={-1} className="title wipe outline-none!" style={{ boxShadow: "none" }}>
         {title}
       </h1>
@@ -101,7 +105,7 @@ export default function AccountForm({ mode }: { mode: AccountMode }) {
         )}
 
         <p role="status" className="font-medium empty:hidden">{notice}</p>
-        <p role="alert" className="border-l-8 border-flame bg-asphalt px-4 py-3 text-white empty:hidden">{error}</p>
+        <p role="alert" className="border-l-8 border-flame bg-panel px-4 py-3 text-white empty:hidden">{error}</p>
 
         <button type="submit" disabled={busy} className="btn btn-primary btn-lg ml-1 cursor-pointer disabled:pointer-events-none">
           {busy && <Tire />}
