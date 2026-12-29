@@ -48,7 +48,9 @@ class Prediction(Base):
     )
     input_snapshot: Mapped[dict] = mapped_column(JSONB, nullable=False)
     input_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    # Prices are in MGA; exchange_rate is the INR to MGA rate that was applied.
     predicted_price: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
+    exchange_rate: Mapped[Decimal] = mapped_column(Numeric(14, 6), nullable=False)
     status: Mapped[PredictionStatus] = mapped_column(
         prediction_status_enum, nullable=False
     )

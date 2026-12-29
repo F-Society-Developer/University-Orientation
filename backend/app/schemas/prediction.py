@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.models.enums import PredictionSource, PredictionStatus
 
-CURRENCY = "INR"
+CURRENCY = "MGA"
 
 
 class PredictionRequest(BaseModel):
@@ -33,6 +33,7 @@ class PredictionResponse(BaseModel):
     input_snapshot: dict
     predicted_price: Decimal | None
     currency: str = CURRENCY
+    exchange_rate: Decimal
     status: PredictionStatus
     source: PredictionSource
     latency_ms: int | None

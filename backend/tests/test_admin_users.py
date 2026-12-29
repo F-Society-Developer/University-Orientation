@@ -60,6 +60,7 @@ def test_delete_removes_predictions_and_keeps_audit(client, db_session):
             input_hash="0" * 64,
             status="success",
             source="api",
+            exchange_rate=1,
         )
     )
     event = AuditEvent(event_type="USER_LOGIN", actor_user_id=user_id)

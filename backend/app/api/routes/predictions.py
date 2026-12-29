@@ -12,6 +12,7 @@ from app.schemas.prediction import (
     PredictionRequest,
     PredictionResponse,
 )
+from app.services.exchange_rate_service import ExchangeRateUnavailableError
 from app.services.prediction_service import (
     FeedbackAlreadyExistsError,
     InvalidOptionError,
@@ -41,7 +42,7 @@ def predict(
         raise HTTPException(422, "Marque ou modèle inconnu.") from None
     except InvalidOptionError as error:
         raise HTTPException(422, str(error)) from None
-    except ModelUnavailableError as error:
+    except (ModelUnavailableError, ExchangeRateUnavailableError) as error:
         raise HTTPException(503, str(error)) from None
     except PredictionFailedError:
         raise HTTPException(500, "La prédiction a échoué.") from None
