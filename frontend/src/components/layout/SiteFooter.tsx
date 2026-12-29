@@ -5,7 +5,7 @@ import { CREDITS } from "@/lib/site";
 /** Pied de page des pages intérieures ; le landing a sa propre scène. */
 export default function SiteFooter() {
   return (
-    <footer className="band bg-asphalt pt-12 pb-8 text-white">
+    <footer className="band bg-panel pt-12 pb-8 text-white">
       <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <div>
           <Logo />
