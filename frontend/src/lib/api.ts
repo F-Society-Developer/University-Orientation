@@ -96,7 +96,7 @@ export const sendFeedback = (id: string, data: Feedback) =>
 /** null pour un visiteur sans compte. */
 export const getAccount = () => call<Account | null>("/auth/me");
 export const register = (data: Registration) => call<Account>("/auth/register", data);
-export const verifyEmail = (email: string, otp: string) => call("/auth/verify-email", { email, otp });
+export const verifyEmail = (data: { email: string; otp: string }) => call("/auth/verify-email", data);
 export const resendCode = (email: string) => call("/auth/resend-otp", { email });
-export const login = (email: string, password: string) => call("/auth/login", { email, password });
+export const login = (data: { email: string; password: string }) => call("/auth/login", data);
 export const logout = () => call("/auth/logout", {});
