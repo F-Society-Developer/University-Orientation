@@ -2,6 +2,7 @@ from uuid import uuid4
 
 import pandas as pd
 
+from app.ml.pipeline import rejection_reason
 from app.models.enums import UserRole
 from app.services.drift_service import categorical_psi, numeric_psi
 from tests.test_backend_integration import make_user
@@ -15,6 +16,22 @@ def test_psi():
     fuels = pd.Series(["Diesel", "Petrol"] * 50)
     assert categorical_psi(fuels, fuels) < 0.01
     assert categorical_psi(fuels, pd.Series(["CNG"] * 20)) > 0.2
+
+
+def test_quality_gate():
+    def metrics(mae):
+        return {
+            "meilleur": "Forest",
+            "resultats": [
+                {"modele": "Référence", "mae_test": 100},
+                {"modele": "Forest", "mae_test": mae},
+            ],
+        }
+
+    assert rejection_reason(metrics(50), None) is None
+    assert rejection_reason(metrics(54), metrics(50)) is None
+    assert "baseline" in rejection_reason(metrics(100), None)
+    assert "production" in rejection_reason(metrics(60), metrics(50))
 
 
 def test_drift_run(client, db_session):
