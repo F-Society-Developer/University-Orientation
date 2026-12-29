@@ -2,6 +2,8 @@
 __pycache__/
 models/*.joblib
 models/*.pkl
+mlruns/
+.env
 .ipynb_checkpoints/
 
 # Le .gitignore parent exclut les notebooks : on garde ceux de ce projet
