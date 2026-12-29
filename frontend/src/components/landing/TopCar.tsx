@@ -1,15 +1,7 @@
-import type { Ref } from "react";
+import type { TopCarProps } from "@/types/components";
 
 /** Voiture vue d'en haut, l'avant vers le haut. */
-export default function TopCar({
-  ref,
-  className,
-  color = "var(--color-flame)",
-}: {
-  ref?: Ref<SVGSVGElement>;
-  className?: string;
-  color?: string;
-}) {
+export default function TopCar({ ref, className, color = "var(--color-flame)" }: TopCarProps) {
   return (
     <svg ref={ref} viewBox="0 0 44 88" aria-hidden className={className}>
       <path d="M7 14h-3v13h3zM40 14h-3v13h3zM7 60h-3v15h3zM40 60h-3v15h3z" fill="#0c0d0f" />
