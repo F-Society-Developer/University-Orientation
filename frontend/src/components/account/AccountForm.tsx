@@ -1,0 +1,213 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ApiError, getAccount, login, register, resendCode, verifyEmail } from "@/lib/api";
+import { ESTIMATE_PATH, LOGIN_PATH, REGISTER_PATH } from "@/lib/site";
+
+const LABEL = "block font-display text-xl font-bold";
+const HINT = "font-sans text-base font-normal";
+const TEXT_BUTTON = "min-h-11 cursor-pointer font-semibold underline decoration-flame decoration-2 underline-offset-4";
+
+export default function AccountForm({ mode }: { mode: "login" | "register" }) {
+  const router = useRouter();
+  const [askCode, setAskCode] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  // Déjà connecté : rien à faire ici.
+  useEffect(() => {
+    getAccount().then(
+      (account) => account && router.replace(ESTIMATE_PATH),
+      () => {},
+    );
+  }, [router]);
+
+  /** Une action à la fois ; l'erreur éventuelle s'affiche sous le formulaire. */
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await action();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Une erreur est survenue.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function showCode(message: string) {
+    setCode("");
+    setAskCode(true);
+    setNotice(message);
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+
+  async function enter() {
+    await login(email, password);
+    router.push(ESTIMATE_PATH);
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    run(async () => {
+      if (askCode) {
+        await verifyEmail(email, code);
+        return enter();
+      }
+      try {
+        if (mode === "login") return await enter();
+        await register({
+          email,
+          password,
+          first_name: firstName.trim() || undefined,
+          last_name: lastName.trim() || undefined,
+        });
+        showCode("Le code vient de partir par e-mail. Pensez à regarder dans les courriers indésirables.");
+      } catch (reason) {
+        if (!(reason instanceof ApiError)) throw reason;
+        // Compte créé, mais le serveur n'a pas réussi à envoyer le code.
+        if (mode === "register" && reason.status === 503) {
+          return showCode("Votre compte est créé, mais l'e-mail n'est pas parti. Demandez un nouveau code dans une minute.");
+        }
+        if (mode === "login" && reason.status === 403 && reason.message.includes("non vérifiée")) {
+          return showCode("Votre adresse n'est pas encore vérifiée. Entrez le code reçu, ou demandez-en un nouveau.");
+        }
+        throw reason;
+      }
+    });
+  }
+
+  const title = askCode ? "Vérifiez votre e-mail" : mode === "login" ? "Se connecter" : "Créer un compte";
+  const action = askCode ? "Vérifier et entrer" : mode === "login" ? "Se connecter" : "Créer mon compte";
+
+  return (
+    <div className="mx-auto w-full max-w-[460px] py-6">
+      <h1 ref={heading} tabIndex={-1} className="title outline-none!" style={{ boxShadow: "none" }}>
+        {title}
+      </h1>
+
+      <form onSubmit={submit} className="mt-6 space-y-5">
+        {askCode ? (
+          <>
+            <p className="text-lg">
+              Entrez le code à 6 chiffres qui confirme l&apos;adresse <strong className="break-words">{email}</strong>.
+            </p>
+            <label className={LABEL}>
+              Code
+              <input
+                key="code"
+                className="field font-display! text-3xl! font-bold! tracking-[0.35em]"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="\d{6}"
+                title="6 chiffres"
+                required
+                value={code}
+                onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+              />
+            </label>
+          </>
+        ) : (
+          <>
+            {mode === "register" && (
+              <div className="grid gap-5 sm:grid-cols-2">
+                <label className={LABEL}>
+                  Prénom <span className={HINT}>(facultatif)</span>
+                  <input className="field" autoComplete="given-name" maxLength={100} value={firstName} onChange={(event) => setFirstName(event.target.value)} />
+                </label>
+                <label className={LABEL}>
+                  Nom <span className={HINT}>(facultatif)</span>
+                  <input className="field" autoComplete="family-name" maxLength={100} value={lastName} onChange={(event) => setLastName(event.target.value)} />
+                </label>
+              </div>
+            )}
+            <label className={LABEL}>
+              E-mail
+              <input className="field" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+            </label>
+            <div>
+              <label className={LABEL}>
+                Mot de passe {mode === "register" && <span className={HINT}>(8 caractères minimum)</span>}
+                <input
+                  className="field"
+                  type={visible ? "text" : "password"}
+                  autoComplete={mode === "login" ? "current-password" : "new-password"}
+                  required
+                  minLength={mode === "register" ? 8 : undefined}
+                  maxLength={128}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </label>
+              <label className="mt-2 inline-flex min-h-11 cursor-pointer items-center gap-2.5">
+                <input type="checkbox" className="size-5 accent-flame" checked={visible} onChange={(event) => setVisible(event.target.checked)} />
+                Afficher le mot de passe
+              </label>
+            </div>
+          </>
+        )}
+
+        <p role="status" className="font-medium empty:hidden">{notice}</p>
+        <p role="alert" className="border-l-8 border-flame bg-asphalt px-4 py-3 text-white empty:hidden">{error}</p>
+
+        <button type="submit" disabled={busy} className="btn btn-primary btn-lg ml-1 cursor-pointer disabled:pointer-events-none disabled:opacity-50">
+          {busy ? "Un instant…" : action}
+        </button>
+      </form>
+
+      {askCode ? (
+        <div className="mt-6 flex flex-wrap gap-x-7">
+          <button
+            type="button"
+            disabled={busy}
+            className={TEXT_BUTTON}
+            onClick={() =>
+              run(async () => {
+                await resendCode(email);
+                setNotice("Un nouveau code est envoyé. Pensez à regarder dans les courriers indésirables.");
+              })
+            }
+          >
+            Recevoir un nouveau code
+          </button>
+          <button
+            type="button"
+            className={TEXT_BUTTON}
+            onClick={() => {
+              setAskCode(false);
+              setError("");
+              setNotice("");
+            }}
+          >
+            Changer d&apos;adresse
+          </button>
+        </div>
+      ) : (
+        <div className="mt-6">
+          <p>
+            {mode === "login" ? "Pas encore de compte ? " : "Déjà inscrit ? "}
+            <Link href={mode === "login" ? REGISTER_PATH : LOGIN_PATH} className={TEXT_BUTTON}>
+              {mode === "login" ? "Créer un compte" : "Se connecter"}
+            </Link>
+          </p>
+          <p className="mt-2">
+            <Link href={ESTIMATE_PATH} className={TEXT_BUTTON}>
+              Essayer sans compte
+            </Link>
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
