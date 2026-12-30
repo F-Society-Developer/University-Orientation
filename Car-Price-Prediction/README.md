@@ -41,12 +41,12 @@ dvc params diff                # réglages modifiés dans src/params.py
 Après un entraînement satisfaisant, commiter `dvc.lock` et `models/metrics.json`, puis envoyer les fichiers avec `dvc push -r partage`.
 Pour retrouver le modèle d'un ancien commit : `git checkout <commit>`, puis `dvc checkout` (ou `dvc pull`).
 
-Le stockage partagé `partage` est un bucket privé Hugging Face, déclaré dans `.dvc/config`.
-Chacun utilise ses propres clés S3 (sur huggingface.co : Settings, Access Tokens, menu du token, « Generate S3 credentials »),
+Le stockage partagé `partage` est un bucket privé Supabase Storage (API S3), déclaré dans `.dvc/config`.
+Chacun utilise ses propres clés S3 (tableau de bord Supabase : Storage, Settings, « New access key »),
 enregistrées avec `--local` pour rester hors de Git :
 
 ```bash
-dvc remote modify --local partage access_key_id <clé HFAK...>
+dvc remote modify --local partage access_key_id <identifiant de la clé>
 dvc remote modify --local partage secret_access_key <secret>
 dvc pull -r partage            # récupère les données et le modèle
 ```

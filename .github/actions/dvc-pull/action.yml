@@ -1,6 +1,6 @@
 name: Get the data and model from DVC
 description: >-
-  Restores the DVC cache from GitHub, so the shared storage (Hugging Face) is only
+  Restores the DVC cache from GitHub, so the shared storage (Supabase) is only
   asked for new files.
 
 inputs:
