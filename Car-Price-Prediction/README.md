@@ -24,6 +24,39 @@ Dans VS Code, choisir le noyau `.venv`, puis « Run All », dans cet ordre. Ou e
 
 `02_train.ipynb` fait le même entraînement que `src/train.py` et enregistre le même modèle : un seul des deux suffit.
 
+## Données et modèle avec DVC
+
+DVC range les fichiers trop gros pour Git (modèle, données nettoyées) et rejoue seulement les étapes qui ont changé :
+`cars.csv` → `prepare` → `cars_clean.csv` → `train` → modèle et `metrics.json`. Le pipeline est décrit dans `dvc.yaml`.
+
+```bash
+.venv/bin/python -m pip install -r requirements.txt -r requirements-dvc.txt
+source .venv/bin/activate      # les étapes utilisent ce Python
+
+dvc repro                      # relance ce qui a changé
+dvc metrics diff               # compare avec le dernier commit
+dvc params diff                # réglages modifiés dans src/params.py
+```
+
+Après un entraînement satisfaisant, commiter `dvc.lock` et `models/metrics.json`, puis envoyer les fichiers avec `dvc push`.
+Pour retrouver le modèle d'un ancien commit : `git checkout <commit>`, puis `dvc checkout` (ou `dvc pull`).
+
+Chacun choisit son stockage, qui n'est pas dans Git :
+
+```bash
+dvc remote add --local -d stockage /chemin/vers/un/dossier
+```
+
+Le chemin ne doit pas contenir d'accent : sinon DVC s'arrête sur `'ascii' codec can't encode character`.
+Dans ce cas, passer par un lien symbolique sans accent :
+
+```bash
+ln -s /chemin/accentué/dossier ~/dvc-stockage
+dvc remote add --local -d stockage ~/dvc-stockage
+```
+
+`cars.csv` reste dans Git tant qu'il n'y a pas de stockage commun : la CI et l'image Docker en ont besoin.
+
 ## Données
 
 « Vehicle dataset » (CarDekho), fichier `Car details v3.csv` :
@@ -65,6 +98,8 @@ Les colonnes les plus utiles sont l'année, la puissance, puis la cylindrée.
 
 - `src/prepare.py` : nettoyage
 - `src/train.py` : entraînement et évaluation
+- `src/params.py` : réglages de l'entraînement
+- `dvc.yaml`, `dvc.lock` : pipeline DVC et versions exactes des fichiers
 - `app.py` : application Streamlit
 - `models/model.joblib` : modèle entraîné, utilisé par l'application
 - `models/model.pkl` : le même modèle au format pickle
