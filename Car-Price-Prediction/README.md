@@ -64,7 +64,11 @@ ln -s /chemin/accentué/dossier ~/dvc-stockage
 dvc remote add --local -d stockage ~/dvc-stockage
 ```
 
-`cars.csv` reste dans Git : la CI et l'image Docker en ont besoin, sans passer par DVC.
+`cars.csv` est versionné par DVC : Git ne garde que `data/cars.csv.dvc`. La CI récupère les données et le modèle avec
+`dvc pull`, et l'image Docker sert ce modèle sans le réentraîner.
+
+Pour changer les données : remplacer `data/cars.csv`, puis `dvc add data/cars.csv`, `dvc repro`, `dvc push -r partage`,
+et commiter `data/cars.csv.dvc`, `dvc.lock` et `models/metrics.json`.
 
 ## Suivi des entraînements avec MLflow
 
