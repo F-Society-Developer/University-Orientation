@@ -33,8 +33,8 @@ stages:
       size: 1485
     - path: src/train.py
       hash: md5
-      md5: 34e652e0c3d3a11288c3dbeea69f6f05
-      size: 3652
+      md5: 816e8adc9b6739b9ae5c1b681d617c41
+      size: 3829
     params:
       src/params.py:
         CV_FOLDS: 5
