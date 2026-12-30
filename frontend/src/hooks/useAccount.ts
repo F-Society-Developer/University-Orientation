@@ -11,6 +11,7 @@ export function useLogin() {
     mutationFn: login,
     onSuccess: () => {
       client.removeQueries({ queryKey: keys.history });
+      client.removeQueries({ queryKey: keys.admin });
       return client.invalidateQueries({ queryKey: keys.account });
     },
   });
@@ -23,6 +24,7 @@ export function useLogout() {
     onSuccess: () => {
       client.setQueryData(keys.account, null);
       client.removeQueries({ queryKey: keys.history });
+      client.removeQueries({ queryKey: keys.admin });
     },
   });
 }
