@@ -38,8 +38,16 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install -r requirements-dev.txt
+      - name: Get the data and model from DVC
+        working-directory: .
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: |
+          pipx run --spec "dvc[s3]==3.68.0" dvc pull -r partage
+          # Fails if code or data changed without `dvc repro`.
+          pipx run --spec "dvc[s3]==3.68.0" dvc status --quiet
       - run: ruff check .
-      - run: python ../Car-Price-Prediction/src/train.py
       - run: alembic upgrade head
       - run: alembic check
       - run: pytest -q
@@ -61,12 +69,21 @@ jobs:
       - run: npm run build
 
   docker:
+    needs: backend
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/checkout@v4
+      - name: Get the data and model from DVC
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: |
+          pipx run --spec "dvc[s3]==3.68.0" dvc pull -r partage
+          # Fails if code or data changed without `dvc repro`.
+          pipx run --spec "dvc[s3]==3.68.0" dvc status --quiet
       - name: Start the whole backend
         working-directory: backend
         run: docker compose up --build -d --wait --wait-timeout 180
