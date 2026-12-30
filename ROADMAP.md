@@ -19,6 +19,11 @@ listings CSV -> cleaning -> training -> quality gate -> model registry
 - [x] Drift check on recent predictions (`POST /admin/monitoring/run`).
 - [x] CI: backend lint and tests, frontend lint and build, backend image build.
 - [x] Development Compose file with PostgreSQL.
+- [x] Data and model versioned with DVC, training runs logged with MLflow.
+- [x] Drift reports in the Evidently UI, scheduled drift and uptime checks.
+- [x] Export of reported sale prices for retraining.
+- [x] Model quality check in CI.
+- [x] Root README and [documentation](docs/ARCHITECTURE.md).
 
 ## Before any public deployment
 
@@ -28,26 +33,22 @@ listings CSV -> cleaning -> training -> quality gate -> model registry
 
 ## Deployment (later, still in development)
 
-- [ ] Choose hosting for the frontend, API and database.
-- [ ] Production command without `--reload`, secrets outside the repository.
-- [ ] Ship the model file with the image or load it from storage.
-- [ ] Deploy from CI, with database backups.
+- [x] Backend hosted, image published by CI with the model inside.
+- [ ] Redeploy from CI, and database backups.
 
 ## Data and model
 
 - [ ] Find price data for the Malagasy market. The current data is Indian listings up to 2020, so the MGA price is only a currency conversion.
-- [ ] Version the data and experiments (DVC, MLflow; the registry already has the columns).
+- [ ] Shared MLflow server, so CI trainings are recorded.
 - [ ] Add price ranges computed by the model instead of fixed margins in the frontend.
 
 ## Monitoring
 
-- [ ] Run the drift check on a schedule.
-- [ ] Alert when drift is detected and decide when to retrain.
+- [ ] Enable the schedule on the default branch and set its secrets.
+- [ ] Infrastructure metrics (CPU, memory).
 - [ ] Reload the model in the API without a restart.
 
 ## Academic deliverables
 
-- [ ] Root README: setup, run, architecture.
-- [ ] Architecture diagram and data model.
 - [ ] Model evaluation report, limitations and ethics.
 - [ ] Demo script.
