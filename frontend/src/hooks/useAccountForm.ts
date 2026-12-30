@@ -2,7 +2,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAccount, useLogin, useRegister, useResendCode, useVerifyEmail } from "@/hooks/useAccount";
 import { ApiError } from "@/lib/api";
-import { ESTIMATE_PATH } from "@/lib/site";
+import { ADMIN_PATH, ESTIMATE_PATH } from "@/lib/site";
 import type { AccountFields, AccountMode } from "@/types/components";
 
 const EMPTY: AccountFields = { firstName: "", lastName: "", email: "", password: "", code: "" };
@@ -22,9 +22,9 @@ export function useAccountForm(mode: AccountMode) {
   const verify = useVerifyEmail();
   const resend = useResendCode();
 
-  // Connecté, à l'instant ou avant d'arriver ici : place au formulaire d'estimation.
+  // Connecté, à l'instant ou avant d'arriver ici : l'administration, ou le formulaire d'estimation.
   useEffect(() => {
-    if (account) router.replace(ESTIMATE_PATH);
+    if (account) router.replace(account.role === "admin" ? ADMIN_PATH : ESTIMATE_PATH);
   }, [account, router]);
 
   const update = (changes: Partial<AccountFields>) => setFields((current) => ({ ...current, ...changes }));
