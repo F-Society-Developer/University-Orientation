@@ -1,0 +1,78 @@
+# Retrains when the data or the training code changes, then starts CI to publish.
+# Needs a B2 key with write access, and this file on the default branch.
+name: Training
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - Car-Price-Prediction/data/cars.csv.dvc
+      - Car-Price-Prediction/src/params.py
+      - Car-Price-Prediction/src/prepare.py
+      - Car-Price-Prediction/src/train.py
+  workflow_dispatch:
+
+concurrency: training
+
+permissions:
+  contents: write
+  actions: write
+
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install the training tools
+        run: pip install pandas==2.3.3 numpy==2.6.0 scikit-learn==1.10.0 joblib==1.6.0 mlflow==3.19.0 "dvc[s3]==3.68.0"
+      - run: dvc pull -r partage Car-Price-Prediction/data/cars.csv.dvc
+      - name: Train
+        working-directory: Car-Price-Prediction
+        env:
+          MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+          MLFLOW_TRACKING_USERNAME: ${{ secrets.MLFLOW_TRACKING_USERNAME }}
+          MLFLOW_TRACKING_PASSWORD: ${{ secrets.MLFLOW_TRACKING_PASSWORD }}
+        run: dvc repro
+      - name: Check the model quality
+        working-directory: backend
+        env:
+          MODEL_INFO_URL: ${{ vars.BACKEND_URL && format('{0}/model/info', vars.BACKEND_URL) || '' }}
+          DATABASE_URL: postgresql+psycopg://unused@localhost/unused
+          JWT_SECRET_KEY: unused-in-this-job
+          OTP_SECRET_KEY: unused-in-this-job
+          SMTP_USERNAME: unused
+          SMTP_APP_PASSWORD: unused
+          SMTP_FROM_EMAIL: unused@example.com
+        run: |
+          python -m venv /tmp/check
+          /tmp/check/bin/pip install -q -r requirements.txt
+          /tmp/check/bin/python -m app.ml.check_model
+      - name: Keep the local MLflow log
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlflow
+          path: Car-Price-Prediction/mlflow.db
+          if-no-files-found: ignore
+      - name: Save the new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dvc push -r partage
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Car-Price-Prediction/dvc.lock Car-Price-Prediction/models/metrics.json
+          if git diff --cached --quiet; then
+            echo "Model unchanged"
+            exit 0
+          fi
+          git commit -m "chore(model): retrain"
+          git push
+          # A push made by a workflow does not start CI by itself.
+          gh workflow run ci.yml --ref "$GITHUB_REF_NAME"
