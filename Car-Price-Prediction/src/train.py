@@ -82,7 +82,7 @@ def main():
         "test": {k: v for r in results if r["modele"] == best for k, v in r.items() if k != "modele"},
     }
     (ROOT / "models" / "metrics.json").write_text(
-        json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+        json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
     log_run(MODELS[best], metrics, X_train)
 
 
