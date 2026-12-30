@@ -1,6 +1,5 @@
 """Compare plusieurs modèles, garde le meilleur et l'évalue sur le jeu de test."""
 import json
-import pickle
 
 import joblib
 import numpy as np
@@ -74,8 +73,6 @@ def main():
     print("Meilleur :", best, "\nImportance :", importance)
 
     joblib.dump(MODELS[best], ROOT / "models" / "model.joblib", compress=3)
-    with open(ROOT / "models" / "model.pkl", "wb") as file:
-        pickle.dump(MODELS[best], file)
     metrics = {
         "meilleur": best, "nb_annonces": len(df), "resultats": results, "importance": importance,
         # Le meilleur à part : « dvc metrics » ne lit pas les listes.
