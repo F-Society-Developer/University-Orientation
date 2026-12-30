@@ -7,4 +7,6 @@
 !backend/alembic.ini
 !Car-Price-Prediction/src
 !Car-Price-Prediction/data/cars.csv
+!Car-Price-Prediction/models/model.joblib
+!Car-Price-Prediction/models/metrics.json
 **/__pycache__
