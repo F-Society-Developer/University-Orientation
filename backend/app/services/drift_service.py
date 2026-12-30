@@ -93,7 +93,7 @@ def run_drift_check(
 
     end = datetime.now(UTC)
     start = end - timedelta(days=days)
-    predictions = list_successful_predictions(db, model.id, start)
+    predictions = list_successful_predictions(db, start)
     if len(predictions) < min_samples:
         raise NotEnoughSamplesError(len(predictions))
 
@@ -109,7 +109,8 @@ def run_drift_check(
     scores |= {c: categorical_psi(reference[c], current[c]) for c in CATEGORICAL}
 
     reference_prices = pd.Series(pipeline.predict(reference[car_model.features()]))
-    current_prices = pd.Series([float(p.predicted_price) for p in predictions])
+    # Priced again: the stored prices may come from an older model.
+    current_prices = pd.Series(pipeline.predict(current[car_model.features()]))
     prediction_score = numeric_psi(reference_prices, current_prices)
     data_score = max(scores.values())
 

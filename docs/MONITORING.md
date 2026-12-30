@@ -4,7 +4,7 @@
 
 ## Drift check
 
-`POST /admin/monitoring/run` (admin, [API](API.md)) compares recent predictions of the production model with the training data, using the Population Stability Index. Above 0.2 means drift. It needs 50 predictions by default.
+`POST /admin/monitoring/run` (admin, [API](API.md)) compares recent predictions (from any model version, priced again with the production model) with the training data, using the Population Stability Index. Above 0.2 means drift. It needs 50 predictions by default.
 
 ## Evidently reports
 
