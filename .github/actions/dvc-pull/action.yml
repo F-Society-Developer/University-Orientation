@@ -1,12 +1,12 @@
 name: Get the data and model from DVC
 description: >-
-  Restores the DVC cache from GitHub, so Backblaze is only asked for new files
-  (the free plan limits daily downloads).
+  Restores the DVC cache from GitHub, so the shared storage (Hugging Face) is only
+  asked for new files.
 
 inputs:
   key-id:
     required: true
-  application-key:
+  secret-key:
     required: true
 
 runs:
@@ -21,7 +21,7 @@ runs:
     - shell: bash
       env:
         AWS_ACCESS_KEY_ID: ${{ inputs.key-id }}
-        AWS_SECRET_ACCESS_KEY: ${{ inputs.application-key }}
+        AWS_SECRET_ACCESS_KEY: ${{ inputs.secret-key }}
       run: |
         pipx run --spec "dvc[s3]==3.68.0" dvc pull -r partage
         # Fails if code or data changed without `dvc repro`.
