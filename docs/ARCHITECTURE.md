@@ -1,4 +1,4 @@
-[Overview](../README.md) · [Architecture](ARCHITECTURE.md) · [Backend](BACKEND.md) · [API](API.md) · [Frontend](FRONTEND.md) · [ML](ML.md) · [Monitoring](MONITORING.md) · [Deployment](DEPLOYMENT.md) · [OCR](OCR.md)
+[Overview](../README.md) · [Architecture](ARCHITECTURE.md) · [Backend](BACKEND.md) · [API](API.md) · [Frontend](FRONTEND.md) · [ML](ML.md) · [Monitoring](MONITORING.md) · [Deployment](DEPLOYMENT.md)
 
 # Architecture
 
@@ -23,7 +23,6 @@ flowchart LR
 | `frontend/` | Website | [Frontend](FRONTEND.md) |
 | `backend/` | API, database, pipeline | [Backend](BACKEND.md) |
 | `Car-Price-Prediction/` | Data, training, DVC, MLflow | [ML](ML.md) |
-| `Ocr/` | Transcript extraction, separate from the car price app | [OCR](OCR.md) |
 | `.github/workflows/` | CI | [Deployment](DEPLOYMENT.md) |
 
 ## Flow of an estimate

@@ -75,7 +75,7 @@ def run_monitoring(
     db: Session = Depends(get_db),
     admin: User = Depends(require_admin),
 ):
-    """Compute drift from the recent predictions of the production model."""
+    """Compute drift of the production model from the recent predictions."""
     try:
         return run_drift_check(db, admin, days, min_samples)
     except NoProductionModelError:

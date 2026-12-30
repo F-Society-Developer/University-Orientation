@@ -1,4 +1,4 @@
-[Overview](../README.md) · [Architecture](ARCHITECTURE.md) · [Backend](BACKEND.md) · [API](API.md) · [Frontend](FRONTEND.md) · [ML](ML.md) · [Monitoring](MONITORING.md) · [Deployment](DEPLOYMENT.md) · [OCR](OCR.md)
+[Overview](../README.md) · [Architecture](ARCHITECTURE.md) · [Backend](BACKEND.md) · [API](API.md) · [Frontend](FRONTEND.md) · [ML](ML.md) · [Monitoring](MONITORING.md) · [Deployment](DEPLOYMENT.md)
 
 # Machine learning
 
@@ -8,7 +8,7 @@ Full description, results and limits: [Car-Price-Prediction/README.md](../Car-Pr
 |---|---|
 | Data | CarDekho listings, Indian market up to 2020, `data/cars.csv`, versioned by DVC |
 | Model | Best of baseline, Ridge and Random Forest; prices in INR |
-| DVC | `dvc.yaml` pipeline; files stored in the `partage` remote (Backblaze B2). CI pulls data and model; the Docker image serves that model |
+| DVC | `dvc.yaml` pipeline; files stored in the `partage` remote (private Supabase Storage bucket). CI pulls data and model; the Docker image serves that model |
 | MLflow | Optional log of training runs, local unless `MLFLOW_TRACKING_URI` is set. Not installed in CI or Docker |
 | Extras | Streamlit app (`app.py`), standalone API (`api/`), Hugging Face publishing |
 

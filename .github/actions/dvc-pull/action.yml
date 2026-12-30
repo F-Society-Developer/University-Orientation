@@ -1,0 +1,34 @@
+name: Get the data and model from DVC
+description: >-
+  Restores the DVC cache from GitHub, so the shared storage (Supabase) is only
+  asked for new files.
+
+inputs:
+  key-id:
+    required: true
+  secret-key:
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache/restore@v4
+      id: cache
+      with:
+        path: .dvc/cache
+        key: dvc-${{ hashFiles('Car-Price-Prediction/dvc.lock', 'Car-Price-Prediction/data/*.dvc') }}
+        restore-keys: dvc-
+    - shell: bash
+      env:
+        AWS_ACCESS_KEY_ID: ${{ inputs.key-id }}
+        AWS_SECRET_ACCESS_KEY: ${{ inputs.secret-key }}
+      run: |
+        pipx run --spec "dvc[s3]==3.68.0" dvc pull -r partage
+        # Fails if code or data changed without `dvc repro`.
+        pipx run --spec "dvc[s3]==3.68.0" dvc status --quiet
+    # Saved right away, so a later failing step does not cause a new download.
+    - uses: actions/cache/save@v4
+      if: steps.cache.outputs.cache-hit != 'true'
+      with:
+        path: .dvc/cache
+        key: ${{ steps.cache.outputs.cache-primary-key }}

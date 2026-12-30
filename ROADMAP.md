@@ -29,7 +29,7 @@ listings CSV -> cleaning -> training -> quality gate -> model registry
 
 - [ ] Turn `AUTH_DISABLED` off. While it is on, anyone can use the admin endpoints.
 - [ ] Decide how visitors without an account get estimates (for example guest access limited to predictions).
-- [ ] Data protection: `Ocr/data` holds transcripts, names and birth dates in git. It is kept for now; check who can read the repository.
+- [ ] Data protection: transcripts, names and birth dates from the removed OCR data are still in the git history; check who can read the repository.
 
 ## Deployment (later, still in development)
 

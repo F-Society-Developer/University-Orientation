@@ -4,4 +4,5 @@
     remote = partage
 ['remote "partage"']
     url = s3://fast-and-curious/dvc
-    endpointurl = https://s3.eu-central-003.backblazeb2.com
+    endpointurl = https://bnjiqkhrlhdugikctkur.storage.supabase.co/storage/v1/s3
+    region = eu-west-1

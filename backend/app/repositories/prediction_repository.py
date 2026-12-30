@@ -72,13 +72,9 @@ def prediction_statistics(db: Session) -> dict:
     }
 
 
-def list_successful_predictions(
-    db: Session,
-    model_version_id: UUID,
-    since: datetime,
-) -> list[Prediction]:
+def list_successful_predictions(db: Session, since: datetime) -> list[Prediction]:
+    """From every model version: a new deployment must not empty the drift check."""
     statement = select(Prediction).where(
-        Prediction.model_version_id == model_version_id,
         Prediction.status == PredictionStatus.SUCCESS,
         Prediction.created_at >= since,
     )

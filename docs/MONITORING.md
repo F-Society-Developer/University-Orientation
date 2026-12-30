@@ -1,10 +1,10 @@
-[Overview](../README.md) · [Architecture](ARCHITECTURE.md) · [Backend](BACKEND.md) · [API](API.md) · [Frontend](FRONTEND.md) · [ML](ML.md) · [Monitoring](MONITORING.md) · [Deployment](DEPLOYMENT.md) · [OCR](OCR.md)
+[Overview](../README.md) · [Architecture](ARCHITECTURE.md) · [Backend](BACKEND.md) · [API](API.md) · [Frontend](FRONTEND.md) · [ML](ML.md) · [Monitoring](MONITORING.md) · [Deployment](DEPLOYMENT.md)
 
 # Monitoring
 
 ## Drift check
 
-`POST /admin/monitoring/run` (admin, [API](API.md)) compares recent predictions of the production model with the training data, using the Population Stability Index. Above 0.2 means drift. It needs 50 predictions by default.
+`POST /admin/monitoring/run` (admin, [API](API.md)) compares recent predictions (from any model version, priced again with the production model) with the training data, using the Population Stability Index. Above 0.2 means drift. It needs 50 predictions by default.
 
 ## Evidently reports
 
@@ -23,7 +23,16 @@ Monitoring does not change data or retrain by itself.
 
 `.github/workflows/monitoring.yml` calls `/health` every 30 minutes and runs the drift check daily. It fails, and GitHub notifies, when the API is down or drift is detected. It needs the repository variable `BACKEND_URL`, the secrets `MONITOR_EMAIL` and `MONITOR_PASSWORD`, and the file must be on the default branch. This does not measure CPU or memory.
 
-## Feedback loop
+## Automation
+
+| Workflow | When | Does |
+|---|---|---|
+| `training.yml` | Data or training code pushed to `develop` | `dvc repro`, quality check, `dvc push`, commit, start CI |
+| `feedback.yml` | Mondays, or by hand | Adds reported prices, retrains, opens a pull request to approve |
+
+Both need a storage key with write access and must be on the default branch. CI may fail on the first push of new data, until `Training` commits the new `dvc.lock`.
+
+## Feedback loop by hand
 
 From `backend/`, against the production database:
 

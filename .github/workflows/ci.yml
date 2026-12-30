@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, develop]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -39,14 +40,10 @@ jobs:
           python-version: "3.14"
       - run: pip install -r requirements-dev.txt
       - name: Get the data and model from DVC
-        working-directory: .
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
-        run: |
-          pipx run --spec "dvc[s3]==3.68.0" dvc pull -r partage
-          # Fails if code or data changed without `dvc repro`.
-          pipx run --spec "dvc[s3]==3.68.0" dvc status --quiet
+        uses: ./.github/actions/dvc-pull
+        with:
+          key-id: ${{ secrets.SB_KEY_ID }}
+          secret-key: ${{ secrets.SB_APPLICATION_KEY }}
       - run: ruff check .
       - name: Check the model quality
         env:
@@ -81,13 +78,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Get the data and model from DVC
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
-        run: |
-          pipx run --spec "dvc[s3]==3.68.0" dvc pull -r partage
-          # Fails if code or data changed without `dvc repro`.
-          pipx run --spec "dvc[s3]==3.68.0" dvc status --quiet
+        uses: ./.github/actions/dvc-pull
+        with:
+          key-id: ${{ secrets.SB_KEY_ID }}
+          secret-key: ${{ secrets.SB_APPLICATION_KEY }}
       - name: Start the whole backend
         working-directory: backend
         run: docker compose up --build -d --wait --wait-timeout 180
@@ -99,7 +93,7 @@ jobs:
         run: docker compose logs
       # Only after the stack started and served the model.
       - name: Publish the image
-        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

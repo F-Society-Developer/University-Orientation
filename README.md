@@ -9,7 +9,6 @@ Used-car price estimation: website, API, model, CI and monitoring. Academic proj
 | [`frontend/`](frontend/) | Next.js website |
 | [`backend/`](backend/) | FastAPI API and PostgreSQL |
 | [`Car-Price-Prediction/`](Car-Price-Prediction/) | Data and model training |
-| [`Ocr/`](Ocr/) | Transcript extraction (separate) |
 | [`docs/`](docs/) | Documentation |
 
 ## Quick start
@@ -34,5 +33,4 @@ Frontend settings: [frontend/README.md](frontend/README.md).
 - [Machine learning](docs/ML.md)
 - [Monitoring](docs/MONITORING.md)
 - [Deployment](docs/DEPLOYMENT.md)
-- [OCR](docs/OCR.md)
 - [Roadmap](ROADMAP.md)

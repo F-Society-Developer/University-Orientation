@@ -1,4 +1,4 @@
-[Overview](../README.md) · [Architecture](ARCHITECTURE.md) · [Backend](BACKEND.md) · [API](API.md) · [Frontend](FRONTEND.md) · [ML](ML.md) · [Monitoring](MONITORING.md) · [Deployment](DEPLOYMENT.md) · [OCR](OCR.md)
+[Overview](../README.md) · [Architecture](ARCHITECTURE.md) · [Backend](BACKEND.md) · [API](API.md) · [Frontend](FRONTEND.md) · [ML](ML.md) · [Monitoring](MONITORING.md) · [Deployment](DEPLOYMENT.md)
 
 # Deployment
 
@@ -10,7 +10,7 @@
 | `frontend` | Lint, build |
 | `docker` | After `backend`: DVC pull, start Compose, check the model; on `develop`, publish `ghcr.io/<owner>/<repository>-backend` |
 
-DVC access needs the repository secrets `B2_KEY_ID` and `B2_APPLICATION_KEY`. Pull requests from forks do not receive them, so their CI fails.
+DVC access needs the repository secrets `SB_KEY_ID` and `SB_APPLICATION_KEY`: a Supabase Storage S3 access key. Pull requests from forks do not receive them, so their CI fails.
 
 ## Backend
 

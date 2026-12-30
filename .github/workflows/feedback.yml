@@ -1,0 +1,66 @@
+# Adds reported sale prices to the data and opens a pull request to review.
+# Needs BACKEND_URL, the MONITOR_* admin account, a DVC storage key with write access,
+# and "Allow GitHub Actions to create pull requests" in the Actions settings.
+name: Feedback data
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+concurrency: training
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.SB_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.SB_APPLICATION_KEY }}
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install pandas==2.3.3 numpy==2.6.0 scikit-learn==1.10.0 joblib==1.6.0 "dvc[s3]==3.68.0"
+      - name: Get the reported prices
+        env:
+          BACKEND_URL: ${{ vars.BACKEND_URL }}
+          EMAIL: ${{ secrets.MONITOR_EMAIL }}
+          PASSWORD: ${{ secrets.MONITOR_PASSWORD }}
+        run: |
+          token=$(jq -n '{email: env.EMAIL, password: env.PASSWORD}' |
+            curl --fail --silent --max-time 60 -H 'Content-Type: application/json' \
+              -d @- "$BACKEND_URL/auth/login" | jq -r .access_token)
+          echo "::add-mask::$token"
+          curl --fail --silent --show-error --max-time 120 -H "Authorization: Bearer $token" \
+            "$BACKEND_URL/admin/feedback" -o "$RUNNER_TEMP/feedback.json"
+      - name: Add them to the data and retrain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dvc pull -r partage Car-Price-Prediction/data/cars.csv.dvc
+          python Car-Price-Prediction/src/add_feedback.py "$RUNNER_TEMP/feedback.json"
+          dvc add Car-Price-Prediction/data/cars.csv
+          if git diff --quiet; then
+            echo "Nothing new"
+            exit 0
+          fi
+          (cd Car-Price-Prediction && dvc repro)
+          dvc push -r partage
+          branch="data/feedback-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add Car-Price-Prediction/data/cars.csv.dvc Car-Price-Prediction/dvc.lock Car-Price-Prediction/models/metrics.json
+          git commit -m "data: add reported sale prices"
+          git push -u origin "$branch"
+          gh pr create --base develop --head "$branch" \
+            --title "data: add reported sale prices" \
+            --body "Real prices reported by users, with the retrained model. Compare metrics.json before merging."
