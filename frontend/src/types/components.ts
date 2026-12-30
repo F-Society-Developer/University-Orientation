@@ -28,7 +28,7 @@ export type GaugeProps = {
   onChange: (value: number) => void;
 };
 
-export type TopCarProps = { ref?: Ref<SVGSVGElement>; className?: string; color?: string };
+export type TopCarProps = { ref?: Ref<SVGSVGElement>; className?: string; color?: string; stripe?: string };
 
 /** Point de la route du pied de page, avec sa direction et sa distance au départ. */
 export type RoadPoint = { x: number; y: number; nx: number; ny: number; d: number };
@@ -110,6 +110,8 @@ export type RoadMap = {
   path: string;
   /** Hauteurs où la route traverse la page. */
   crossings: number[];
+  /** Début et fin des virages serrés, en distance. */
+  corners: Pair[];
   /** Distances des passages piétons, un par section. */
   stops: number[];
 };
