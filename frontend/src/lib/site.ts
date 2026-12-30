@@ -8,7 +8,18 @@ export const ESTIMATE_PATH = "/estimer";
 // Pages de la partie client.
 export const LOGIN_PATH = "/connexion";
 export const REGISTER_PATH = "/inscription";
+export const ACCOUNT_PATH = "/compte";
 export const HISTORY_PATH = "/historique";
+
+// Pages réservées aux administrateurs.
+export const ADMIN_PATH = "/admin";
+export const ADMIN_LINKS = [
+  [ADMIN_PATH, "Vue d'ensemble"],
+  ["/admin/comptes", "Comptes"],
+  ["/admin/modeles", "Modèles"],
+  ["/admin/surveillance", "Surveillance"],
+  ["/admin/journal", "Journal"],
+];
 
 // Liens du menu et du pied de page : adresse, puis libellé.
 export const SECTION_LINKS = [
@@ -30,3 +41,9 @@ export function formatNumber(value: number) {
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
 }
+
+const DAY = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
+const MOMENT = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" });
+
+export const formatDay = (date: string) => DAY.format(new Date(date));
+export const formatMoment = (date: string) => MOMENT.format(new Date(date));
