@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ESTIMATE_PATH, HISTORY_PATH, LEGAL_LINKS, LOGIN_PATH, REGISTER_PATH, SECTION_LINKS } from "@/lib/site";
+import { ACCOUNT_PATH, ESTIMATE_PATH, LEGAL_LINKS, LOGIN_PATH, REGISTER_PATH, SECTION_LINKS } from "@/lib/site";
 
 const COLUMNS = [
   { title: "Le site", links: SECTION_LINKS },
@@ -7,7 +7,7 @@ const COLUMNS = [
     title: "Votre voiture",
     links: [
       [ESTIMATE_PATH, "Estimer une voiture"],
-      [HISTORY_PATH, "Historique"],
+      [ACCOUNT_PATH, "Mon espace"],
       [LOGIN_PATH, "Se connecter"],
       [REGISTER_PATH, "Créer un compte"],
     ],
