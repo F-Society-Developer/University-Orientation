@@ -14,6 +14,7 @@ from app.models.user import User
 from app.repositories.model_version_repository import get_production_model
 from app.repositories.prediction_repository import list_successful_predictions
 from app.schemas.monitoring_run import MonitoringRunCreate
+from app.services.drift_report import publish_drift_report
 from app.services.monitoring_run_service import record_monitoring_run
 
 # Usual rule of thumb: below 0.1 stable, above 0.2 the distribution has moved.
@@ -112,6 +113,14 @@ def run_drift_check(
     prediction_score = numeric_psi(reference_prices, current_prices)
     data_score = max(scores.values())
 
+    report_uri = publish_drift_report(
+        reference.assign(predicted_price=reference_prices.to_numpy()),
+        current.assign(predicted_price=current_prices.to_numpy()),
+        numeric=[*NUMERIC, "predicted_price"],
+        categorical=list(CATEGORICAL),
+        threshold=DRIFT_THRESHOLD,
+    )
+
     return record_monitoring_run(
         db,
         MonitoringRunCreate(
@@ -126,6 +135,7 @@ def run_drift_check(
             prediction_drift_score=Decimal(str(round(prediction_score, 4))),
             feature_drift={name: round(value, 4) for name, value in scores.items()},
             performance_metrics=_actual_price_error(predictions),
+            report_uri=report_uri,
         ),
         actor=actor,
     )

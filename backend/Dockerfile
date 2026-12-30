@@ -21,8 +21,8 @@ COPY backend/alembic.ini ./
 
 # The app user may retrain (python -m app.ml.pipeline) and write logs.
 RUN useradd --system --uid 10001 appuser \
-    && mkdir logs \
-    && chown -R appuser logs /car-model/models
+    && mkdir logs workspace \
+    && chown -R appuser logs workspace /car-model/models
 USER appuser
 
 EXPOSE 8000

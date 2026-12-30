@@ -25,6 +25,11 @@ OTP_TTL_MINUTES = int(os.getenv("OTP_TTL_MINUTES", "10"))
 OTP_MAX_ATTEMPTS = int(os.getenv("OTP_MAX_ATTEMPTS", "5"))
 OTP_RESEND_COOLDOWN_SECONDS = int(os.getenv("OTP_RESEND_COOLDOWN_SECONDS", "60"))
 
+# Drift reports are sent to this Evidently UI. Empty: no report.
+EVIDENTLY_URL = os.getenv("EVIDENTLY_URL", "").rstrip("/")
+# Address of the same UI as seen from a browser, if different.
+EVIDENTLY_PUBLIC_URL = os.getenv("EVIDENTLY_PUBLIC_URL", "").rstrip("/")
+
 SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
 SMTP_USERNAME = require_env("SMTP_USERNAME")

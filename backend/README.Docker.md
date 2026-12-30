@@ -14,6 +14,8 @@ You need Docker with Compose 2.24 or later. Run these from the `backend/` folder
 
 The API is at http://localhost:8000 and its documentation at http://localhost:8000/docs.
 
+The drift dashboard (Evidently) is at http://localhost:8001. It fills up each time `POST /admin/monitoring/run` succeeds.
+
 No `.env` file is needed. Authentication is off by default and the port is only open to your machine. To change a setting (for example `AUTH_DISABLED=false` or the SMTP account), put it in `backend/.env`.
 
 A model retrained inside the container is kept until the container is recreated; after that, the model built into the image is used again.
