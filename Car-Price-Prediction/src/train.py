@@ -4,6 +4,7 @@ import pickle
 
 import joblib
 import numpy as np
+from environment import load_local_env
 from params import CV_FOLDS, RANDOM_FOREST, SEED, TEST_SIZE
 from prepare import CATEGORICAL, FEATURES, NUMERIC, ROOT, TARGET, load_clean
 from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
@@ -16,6 +17,7 @@ from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_err
 from sklearn.model_selection import KFold, cross_val_score, train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from tracking import log_run
 
 
 def build(regressor):
@@ -38,6 +40,7 @@ MODELS = {
 
 
 def main():
+    load_local_env(ROOT / ".env")
     df = load_clean()
     X, y = df[FEATURES], df[TARGET]
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=TEST_SIZE, random_state=SEED)
@@ -73,11 +76,14 @@ def main():
     joblib.dump(MODELS[best], ROOT / "models" / "model.joblib", compress=3)
     with open(ROOT / "models" / "model.pkl", "wb") as file:
         pickle.dump(MODELS[best], file)
-    (ROOT / "models" / "metrics.json").write_text(json.dumps({
+    metrics = {
         "meilleur": best, "nb_annonces": len(df), "resultats": results, "importance": importance,
         # Le meilleur à part : « dvc metrics » ne lit pas les listes.
         "test": {k: v for r in results if r["modele"] == best for k, v in r.items() if k != "modele"},
-    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    }
+    (ROOT / "models" / "metrics.json").write_text(
+        json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    log_run(MODELS[best], metrics, X_train)
 
 
 if __name__ == "__main__":
