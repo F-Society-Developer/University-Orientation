@@ -15,8 +15,8 @@ permissions:
   pull-requests: write
 
 env:
-  AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
-  AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+  AWS_ACCESS_KEY_ID: ${{ secrets.SB_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.SB_APPLICATION_KEY }}
 
 jobs:
   propose:
