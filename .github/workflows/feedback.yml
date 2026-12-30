@@ -1,5 +1,5 @@
 # Adds reported sale prices to the data and opens a pull request to review.
-# Needs BACKEND_URL, the MONITOR_* admin account, a B2 key with write access,
+# Needs BACKEND_URL, the MONITOR_* admin account, a DVC storage key with write access,
 # and "Allow GitHub Actions to create pull requests" in the Actions settings.
 name: Feedback data
 
@@ -15,8 +15,8 @@ permissions:
   pull-requests: write
 
 env:
-  AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
-  AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+  AWS_ACCESS_KEY_ID: ${{ secrets.DVC_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.DVC_SECRET_KEY }}
 
 jobs:
   propose:
