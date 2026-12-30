@@ -38,10 +38,19 @@ dvc metrics diff               # compare avec le dernier commit
 dvc params diff                # réglages modifiés dans src/params.py
 ```
 
-Après un entraînement satisfaisant, commiter `dvc.lock` et `models/metrics.json`, puis envoyer les fichiers avec `dvc push`.
+Après un entraînement satisfaisant, commiter `dvc.lock` et `models/metrics.json`, puis envoyer les fichiers avec `dvc push -r partage`.
 Pour retrouver le modèle d'un ancien commit : `git checkout <commit>`, puis `dvc checkout` (ou `dvc pull`).
 
-Chacun choisit son stockage, qui n'est pas dans Git :
+Le stockage partagé `partage` est un bucket privé Backblaze B2, déclaré dans `.dvc/config`.
+Chacun utilise sa propre clé d'application, enregistrée avec `--local` pour rester hors de Git :
+
+```bash
+dvc remote modify --local partage access_key_id <keyID>
+dvc remote modify --local partage secret_access_key <applicationKey>
+dvc pull -r partage            # récupère les données et le modèle
+```
+
+Pour utiliser un dossier de sa machine à la place :
 
 ```bash
 dvc remote add --local -d stockage /chemin/vers/un/dossier
@@ -55,7 +64,7 @@ ln -s /chemin/accentué/dossier ~/dvc-stockage
 dvc remote add --local -d stockage ~/dvc-stockage
 ```
 
-`cars.csv` reste dans Git tant qu'il n'y a pas de stockage commun : la CI et l'image Docker en ont besoin.
+`cars.csv` reste dans Git : la CI et l'image Docker en ont besoin, sans passer par DVC.
 
 ## Données
 
