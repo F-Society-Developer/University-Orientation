@@ -1,0 +1,49 @@
+# Scheduled workflows only run once this file is on the default branch.
+# Needs the variable BACKEND_URL and the secrets MONITOR_EMAIL and
+# MONITOR_PASSWORD (an admin account). Without them, the steps are skipped.
+name: Monitoring
+
+on:
+  schedule:
+    - cron: "*/30 * * * *" # uptime
+    - cron: "0 5 * * *" # drift
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  BACKEND_URL: ${{ vars.BACKEND_URL }}
+
+jobs:
+  uptime:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the API
+        if: env.BACKEND_URL != ''
+        run: curl --fail --silent --show-error --retry 3 --max-time 60 "$BACKEND_URL/health"
+
+  drift:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 5 * * *'
+    runs-on: ubuntu-latest
+    env:
+      EMAIL: ${{ secrets.MONITOR_EMAIL }}
+      PASSWORD: ${{ secrets.MONITOR_PASSWORD }}
+    steps:
+      - name: Run the drift check
+        if: env.BACKEND_URL != '' && env.EMAIL != ''
+        run: |
+          token=$(jq -n '{email: env.EMAIL, password: env.PASSWORD}' |
+            curl --fail --silent --max-time 60 -H 'Content-Type: application/json' \
+              -d @- "$BACKEND_URL/auth/login" | jq -r .access_token)
+          echo "::add-mask::$token"
+          code=$(curl --silent --max-time 120 -o result.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $token" "$BACKEND_URL/admin/monitoring/run")
+          if [ "$code" = 409 ]; then
+            echo "::notice::Not enough recent predictions"
+          elif [ "$code" != 201 ]; then
+            echo "::error::Drift check failed with HTTP $code"
+            exit 1
+          elif jq -e '.data_drift_detected or .prediction_drift_detected' result.json; then
+            echo "::error::Drift detected"
+            exit 1
+          fi
