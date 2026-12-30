@@ -18,7 +18,7 @@ Interactive documentation is available at `/docs` (Swagger UI) while the API run
 
 | Method | Path | Access | Description |
 |---|---|---|---|
-| GET | `/health` | Public | Returns `{"status": "ok"}`. |
+| GET | `/health` | Public | Returns `{"status": "available"}`. |
 | GET | `/model/info` | Public | Model currently in production. `404` if there is none. |
 
 ## Authentication
