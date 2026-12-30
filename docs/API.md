@@ -132,6 +132,7 @@ Predictions only work when the version matching the local model file has status 
 | GET | `/admin/monitoring` | Recorded monitoring runs. |
 | POST | `/admin/monitoring` | Records a run computed elsewhere. Required: `model_version_id`, `environment` (`development`, `staging`, `production`), `period_start`, `period_end`, `sample_count`, `data_drift_detected`, `prediction_drift_detected`. Optional scores and reports. |
 | POST | `/admin/monitoring/run` | Computes drift (Population Stability Index, threshold 0.2) between the training data and recent predictions of the production model. Query: `days` (default 30), `min_samples` (default 50). `409` not enough predictions, `404` no production model. When `EVIDENTLY_URL` is set, a report is also sent to the Evidently UI and its address returned in `report_uri`. |
+| GET | `/admin/feedback` | Reported sale prices as listings, without user information. |
 | GET | `/admin/audit-events` | Latest audit events. Query: `limit` (1 to 500, default 100). |
 | GET | `/admin/stats` | User count, prediction counts, average latency and rating, mean absolute error (%) against reported real prices, production model and latest monitoring run. |
 
