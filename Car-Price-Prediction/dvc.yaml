@@ -1,0 +1,33 @@
+# Pipeline de données et d'entraînement. Tout relancer si besoin : dvc repro
+stages:
+  prepare:
+    desc: Nettoie les annonces brutes
+    cmd: python src/prepare.py
+    deps:
+      - src/prepare.py
+      - data/cars.csv
+    outs:
+      - data/cars_clean.csv
+
+  train:
+    desc: Compare les modèles et garde le meilleur
+    cmd: python src/train.py
+    deps:
+      - src/prepare.py
+      - src/train.py
+      # train.py refait le même nettoyage en mémoire (l'image Docker n'a que cars.csv)
+      - data/cars.csv
+      - data/cars_clean.csv
+    params:
+      - src/params.py:
+          - SEED
+          - TEST_SIZE
+          - CV_FOLDS
+          - RANDOM_FOREST
+    outs:
+      - models/model.joblib
+      - models/model.pkl
+    metrics:
+      # Reste dans Git : petit, et lu par la CI et le backend
+      - models/metrics.json:
+          cache: false
