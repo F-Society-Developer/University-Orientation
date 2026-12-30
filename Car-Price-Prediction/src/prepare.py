@@ -5,6 +5,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT / "data" / "cars.csv"
+CLEAN_FILE = ROOT / "data" / "cars_clean.csv"
 
 NUMERIC = ["year", "km_driven", "mileage", "engine", "max_power", "seats"]
 CATEGORICAL = ["brand", "model", "fuel", "seller_type", "transmission", "owner"]
@@ -32,3 +33,13 @@ def load_clean():
         subset=["name", "year", "km_driven", "fuel", "transmission", "owner", TARGET]
     )
     return df[["name"] + FEATURES + [TARGET]].reset_index(drop=True)
+
+
+def main():
+    df = load_clean()
+    df.to_csv(CLEAN_FILE, index=False)
+    print(f"{len(df)} annonces gardées dans {CLEAN_FILE.name}")
+
+
+if __name__ == "__main__":
+    main()
