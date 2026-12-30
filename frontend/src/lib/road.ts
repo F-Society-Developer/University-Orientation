@@ -2,6 +2,9 @@ import type { RoadPoint } from "@/types/components";
 
 /** Milieu de la route, compté depuis le bord de la page. */
 export const ROAD_MARGIN = 54;
+export const ROAD_WIDTH = 58;
+/** Distance entre la ligne centrale et le milieu d'une voie. */
+export const ROAD_LANE = 13;
 
 export const clamp = (v: number) => Math.min(1, Math.max(0, v));
 export const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
