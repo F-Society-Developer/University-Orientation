@@ -1,0 +1,3 @@
+# DVC compare les fichiers octet par octet : mêmes fins de ligne sur Windows et Linux.
+src/*.py text eol=lf
+models/metrics.json text eol=lf

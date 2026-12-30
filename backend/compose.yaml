@@ -1,52 +1,71 @@
-# Comments are provided throughout this file to help you get started.
-# If you need more help, visit the Docker Compose reference guide at
-# https://docs.docker.com/go/compose-spec-reference/
-
-# Here the instructions define your application as a service called "server".
-# This service is built from the Dockerfile in the current directory.
-# You can add other services your application may depend on here, such as a
-# database or a cache. For examples, see the Awesome Compose repository:
-# https://github.com/docker/awesome-compose
+# Whole backend for development, from the backend/ folder:
+#   docker compose up --build
+# No .env file is needed. Values in backend/.env replace the defaults below.
 services:
   server:
+    image: car-price-backend
     build:
-      context: .
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+      context: ..
+      dockerfile: backend/Dockerfile
+    command: sh -c "alembic upgrade head && python -m app.ml.pipeline --register-only && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir app"
+    # Only reachable from this machine, because auth is off by default here.
     ports:
-      - 8000:8000
+      - 127.0.0.1:8000:8000
     volumes:
-      - .:/app
+      - ./app:/app/app
+      - logs:/app/logs
+      - ./migrations:/app/migrations
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/car_price
+      CAR_PROJECT_DIR: /car-model
+      AUTH_DISABLED: ${AUTH_DISABLED:-true}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-development-only-jwt-secret-change-me}
+      OTP_SECRET_KEY: ${OTP_SECRET_KEY:-development-only-otp-secret-change-me}
+      SMTP_USERNAME: ${SMTP_USERNAME:-not-configured}
+      SMTP_APP_PASSWORD: ${SMTP_APP_PASSWORD:-not-configured}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-noreply@example.com}
+      EVIDENTLY_URL: http://evidently:8001
+      EVIDENTLY_PUBLIC_URL: http://localhost:8001
+      DO_NOT_TRACK: "1"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      db:
+        condition: service_healthy
 
-# The commented out section below is an example of how to define a PostgreSQL
-# database that your application can use. `depends_on` tells Docker Compose to
-# start the database before your application. The `db-data` volume persists the
-# database data between container restarts. The `db-password` secret is used
-# to set the database password. You must create `db/password.txt` and add
-# a password of your choosing to it before running `docker compose up`.
-#     depends_on:
-#       db:
-#         condition: service_healthy
-#   db:
-#     image: postgres
-#     restart: always
-#     user: postgres
-#     secrets:
-#       - db-password
-#     volumes:
-#       - db-data:/var/lib/postgresql/data
-#     environment:
-#       - POSTGRES_DB=example
-#       - POSTGRES_PASSWORD_FILE=/run/secrets/db-password
-#     expose:
-#       - 5432
-#     healthcheck:
-#       test: [ "CMD", "pg_isready" ]
-#       interval: 10s
-#       timeout: 5s
-#       retries: 5
-# volumes:
-#   db-data:
-# secrets:
-#   db-password:
-#     file: db/password.txt
+  # Drift dashboard. It has no login: keep it reachable from this machine only.
+  evidently:
+    image: car-price-backend
+    pull_policy: never
+    command: evidently ui --workspace /app/workspace --host 0.0.0.0 --port 8001
+    ports:
+      - 127.0.0.1:8001:8001
+    volumes:
+      - evidently-data:/app/workspace
+    environment:
+      DO_NOT_TRACK: "1"
 
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: car_price
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "car_price"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:
+  logs:
+  evidently-data:

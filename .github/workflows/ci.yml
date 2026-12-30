@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: car_price
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/car_price
+      JWT_SECRET_KEY: ci-only-secret-key-not-used-anywhere-else
+      OTP_SECRET_KEY: ci-only-otp-key-not-used-anywhere-else
+      SMTP_USERNAME: ci
+      SMTP_APP_PASSWORD: ci
+      SMTP_FROM_EMAIL: ci@example.com
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements-dev.txt
+      - name: Get the data and model from DVC
+        working-directory: .
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: |
+          pipx run --spec "dvc[s3]==3.68.0" dvc pull -r partage
+          # Fails if code or data changed without `dvc repro`.
+          pipx run --spec "dvc[s3]==3.68.0" dvc status --quiet
+      - run: ruff check .
+      - name: Check the model quality
+        env:
+          MODEL_INFO_URL: ${{ vars.BACKEND_URL && format('{0}/model/info', vars.BACKEND_URL) || '' }}
+        run: python -m app.ml.check_model
+      - run: alembic upgrade head
+      - run: alembic check
+      - run: pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  docker:
+    needs: backend
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the data and model from DVC
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+        run: |
+          pipx run --spec "dvc[s3]==3.68.0" dvc pull -r partage
+          # Fails if code or data changed without `dvc repro`.
+          pipx run --spec "dvc[s3]==3.68.0" dvc status --quiet
+      - name: Start the whole backend
+        working-directory: backend
+        run: docker compose up --build -d --wait --wait-timeout 180
+      - name: Check that the model is served
+        run: curl --fail http://127.0.0.1:8000/model/info
+      - name: Show logs on failure
+        if: failure()
+        working-directory: backend
+        run: docker compose logs
+      # Only after the stack started and served the model.
+      - name: Publish the image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-backend"
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -f backend/Dockerfile \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            -t "$image:latest" -t "$image:$GITHUB_SHA" .
+          docker push --all-tags "$image"
+          echo "Published \`$image:latest\`" >> "$GITHUB_STEP_SUMMARY"

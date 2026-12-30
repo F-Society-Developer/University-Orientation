@@ -1,0 +1,14 @@
+pandas==2.3.3
+scikit-learn==1.10.0
+joblib==1.6.0
+streamlit
+scipy
+numpy==2.6.0
+matplotlib>=3.10
+ipykernel
+nbconvert
+mlflow==3.19.0
+huggingface-hub==1.29.0
+fastapi==0.170.1
+uvicorn==0.58.0
+httpx==0.28.1

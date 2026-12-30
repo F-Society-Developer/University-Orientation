@@ -88,6 +88,7 @@ pip-log.txt
 pip-delete-this-directory.txt
 
 # ----- Autres fichiers temporaires -----
+logfile
 *.tmp
 *.temp
 *.bak
@@ -95,3 +96,7 @@ pip-delete-this-directory.txt
 .codegraph
 .claude
 .gemini
+logs/
+
+# Données locales d'Evidently
+backend/workspace/
