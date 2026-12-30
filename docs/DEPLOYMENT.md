@@ -6,7 +6,7 @@
 
 | Job | Steps |
 |---|---|
-| `backend` | DVC pull, lint, migrations, tests |
+| `backend` | DVC pull, lint, model quality check, migrations, tests |
 | `frontend` | Lint, build |
 | `docker` | After `backend`: DVC pull, start Compose, check the model; on `develop`, publish `ghcr.io/<owner>/<repository>-backend` |
 
