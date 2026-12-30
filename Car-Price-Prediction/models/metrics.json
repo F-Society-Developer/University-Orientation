@@ -40,5 +40,12 @@
     "owner": 3400.0,
     "seats": 815.0,
     "seller_type": 230.0
+  },
+  "test": {
+    "mae_validation": 78191,
+    "mae_test": 70002,
+    "rmse_test": 152255,
+    "r2_test": 0.905,
+    "erreur_mediane_pct": 11.4
   }
 }
