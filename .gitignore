@@ -97,3 +97,6 @@ logfile
 .claude
 .gemini
 logs/
+
+# Données locales d'Evidently
+backend/workspace/
