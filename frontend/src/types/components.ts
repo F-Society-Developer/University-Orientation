@@ -28,6 +28,15 @@ export type GaugeProps = {
   onChange: (value: number) => void;
 };
 
+/** Quatre options, une par vitesse ; `value` est l'indice de celle qui est engagée. */
+export type GearShiftProps = {
+  legend: string;
+  name: string;
+  options: readonly string[];
+  value: number;
+  onChange: (value: number) => void;
+};
+
 export type TopCarProps = { ref?: Ref<SVGSVGElement>; className?: string; color?: string; stripe?: string };
 
 /** Point de la route du pied de page, avec sa direction et sa distance au départ. */
