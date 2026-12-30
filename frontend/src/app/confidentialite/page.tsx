@@ -25,7 +25,7 @@ const SECTIONS = [
           <li>votre mot de passe, sous une forme chiffrée qui ne permet pas de le relire ;</li>
           <li>vos estimations, vos notes et les prix réels que vous ajoutez.</li>
         </ul>
-        <p>L&apos;e-mail sert à vous envoyer un code de vérification et à vous connecter. Vous seul voyez votre historique sur le site ; l&apos;équipe du projet a accès à la base de données.</p>
+        <p>L&apos;e-mail sert à vous envoyer un code de vérification et à vous connecter. Vous seul voyez votre historique sur le site. Les administrateurs voient votre nom, votre e-mail et un journal des actions (connexions, estimations, avis) ; l&apos;équipe du projet a accès à la base de données.</p>
       </>
     ),
   },
