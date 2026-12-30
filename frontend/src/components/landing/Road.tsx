@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import RoadSurface, { RoadLamps } from "@/components/landing/RoadSurface";
 import TopCar from "@/components/landing/TopCar";
-import { clamp, pointAt, ROAD_MARGIN, smooth } from "@/lib/road";
+import { clamp, pointAt, ROAD_LANE, ROAD_MARGIN, smooth } from "@/lib/road";
 import type { Pair, RoadMap, RoadPoint } from "@/types/components";
 
 const BEND = 20; // écart maximal d'un virage le long du bord
 const CORNER = 60; // rayon du virage au début et à la fin d'une traversée
 const WAVE = 26; // ondulation d'une traversée ; WAVE + CORNER tient dans la marge des sections (96 px)
-const LANE = 10; // distance entre la ligne centrale et le milieu d'une voie
 const EXIT = 40; // la voiture disparaît sous le pied de page
 // Vitesses en px par image (60 images par seconde)
 const CRUISE = 40; // maximum le long du bord
@@ -43,10 +43,12 @@ function trace(zone: HTMLElement): RoadMap {
     }
   }
 
+  const arcs: Pair[] = []; // premier et dernier point de chaque virage serré
   let top = 0;
   for (const { y, from, to } of crossings) {
     const way = Math.sign(to - from);
     follow(from, top, y - WAVE - CORNER);
+    arcs.push([line.length - 3, line.length + 20]);
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * (Math.PI / 2);
       line.push([from + way * CORNER * (1 - Math.cos(a)), y - WAVE - CORNER * (1 - Math.sin(a))]);
@@ -58,6 +60,7 @@ function trace(zone: HTMLElement): RoadMap {
         y - WAVE * Math.cos(3 * Math.PI * t),
       ]);
     }
+    arcs.push([line.length - 4, line.length + 19]);
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * (Math.PI / 2);
       line.push([to - way * CORNER * (1 - Math.sin(a)), y + WAVE + CORNER * (1 - Math.cos(a))]);
@@ -83,6 +86,7 @@ function trace(zone: HTMLElement): RoadMap {
     points,
     path: `M${line.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}`,
     crossings: crossings.map(({ y }) => y),
+    corners: arcs.map(([a, b]): Pair => [points[a].d, points[b].d]),
     // Un passage piéton au début de chaque section, après la fin d'une traversée.
     stops: sections.map((section) => distanceAt(points, section.offsetTop + 150)),
   };
@@ -217,7 +221,7 @@ export default function Road() {
       }
       if (car.current) {
         const { x, y, nx, ny } = pointAt(map.points, travelled);
-        const lane = LANE * (1 - 2 * turn); // roule à droite dans les deux sens
+        const lane = ROAD_LANE * (1 - 2 * turn); // roule à droite dans les deux sens
         const angle = (Math.atan2(ny, nx) * 180) / Math.PI + 180 * turn;
         car.current.style.transform = `translate(${x + nx * lane}px, ${y + ny * lane}px) translate(-50%, -50%) rotate(${angle}deg)`;
         car.current.toggleAttribute("data-nitro", nitro && !done);
@@ -247,20 +251,7 @@ export default function Road() {
       {map && (
         <>
           <svg width={map.width} height={map.height} className="absolute inset-0" fill="none">
-            <path d={map.path} stroke="#3a3c43" strokeWidth="50" />
-            <path d={map.path} stroke="#fff" strokeWidth="45" />
-            <path d={map.path} stroke="#3a3c43" strokeWidth="41" />
-            <path d={map.path} stroke="#fff" strokeWidth="2" strokeDasharray="14 13" />
-            {map.stops.map((stop, i) => {
-              const { x, y, nx, ny } = pointAt(map.points, stop);
-              const angle = (Math.atan2(ny, nx) * 180) / Math.PI;
-              return (
-                <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angle.toFixed(1)})`}>
-                  <path d="M-19 0h38" stroke="#3a3c43" strokeWidth="24" />
-                  <path d="M-16 0h36" stroke={i < passed ? "var(--color-flame)" : "#fff"} strokeWidth="20" strokeDasharray="4 4" />
-                </g>
-              );
-            })}
+            <RoadSurface map={map} passed={passed} />
             <defs>
               <linearGradient ref={light} id="trail-light" gradientUnits="userSpaceOnUse">
                 <stop stopColor="#2f8bff" stopOpacity="0" />
@@ -274,6 +265,9 @@ export default function Road() {
             <Nitro />
             <TopCar className="road-car-body" />
           </div>
+          <svg width={map.width} height={map.height} className="absolute inset-0" fill="none">
+            <RoadLamps map={map} />
+          </svg>
         </>
       )}
     </div>
