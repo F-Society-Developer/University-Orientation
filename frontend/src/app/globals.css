@@ -320,6 +320,45 @@ body {
   animation: lights-on 0.55s linear;
 }
 
+/* Boîte manuelle : la vitesse engagée s'allume */
+.gearbox {
+  width: clamp(92px, calc(100vw - 232px), 170px);
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.gear-number {
+  fill: #17181c;
+}
+
+.gear-number circle {
+  fill: var(--color-flame);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.gear-number[data-on="true"] circle {
+  opacity: 1;
+}
+
+[data-theme="dark"] .gear-number[data-on="true"] {
+  filter: drop-shadow(0 0 6px rgb(255 140 40 / 0.95));
+}
+
+.gear-lever {
+  cursor: grab;
+}
+
+/* Au doigt, on tire le levier sans faire défiler la page ; sans effet posé sur le groupe SVG */
+.gear-lever * {
+  touch-action: none;
+}
+
+.gear-lever:active {
+  cursor: grabbing;
+}
+
 /* Champ posé sur le compteur : invisible, sauf pendant la saisie */
 .odometer-input {
   position: absolute;
