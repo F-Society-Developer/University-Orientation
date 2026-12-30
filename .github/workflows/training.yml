@@ -1,5 +1,5 @@
 # Retrains when the data or the training code changes, then starts CI to publish.
-# Needs a B2 key with write access, and this file on the default branch.
+# Needs a DVC storage key with write access, and this file on the default branch.
 name: Training
 
 on:
@@ -19,8 +19,8 @@ permissions:
   actions: write
 
 env:
-  AWS_ACCESS_KEY_ID: ${{ secrets.B2_KEY_ID }}
-  AWS_SECRET_ACCESS_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+  AWS_ACCESS_KEY_ID: ${{ secrets.DVC_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.DVC_SECRET_KEY }}
 
 jobs:
   train:
