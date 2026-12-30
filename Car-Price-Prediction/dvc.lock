@@ -33,8 +33,8 @@ stages:
       size: 1485
     - path: src/train.py
       hash: md5
-      md5: 498d313a55ad057ea15bb790a109afea
-      size: 3843
+      md5: b65829f3863eb1f0a04a3db2ccc951d5
+      size: 3729
     params:
       src/params.py:
         CV_FOLDS: 5
@@ -47,13 +47,9 @@ stages:
     outs:
     - path: models/metrics.json
       hash: md5
-      md5: 01719be9f3c6d7f5dc16ddc4fe0cd67f
+      md5: 7dab946ad365853ddc9ce41dba5a44d7
       size: 1116
     - path: models/model.joblib
       hash: md5
-      md5: 19d4581f662a862be2b6a17dea100dce
-      size: 19162662
-    - path: models/model.pkl
-      hash: md5
-      md5: 6cee750d4ab627b7b9c398442371b8b2
-      size: 82259600
+      md5: f1a4ec2d45ccb616d98435fb4dc88861
+      size: 18573484
