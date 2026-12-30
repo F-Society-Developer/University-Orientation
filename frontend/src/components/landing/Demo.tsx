@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import Gauge from "@/components/landing/Gauge";
+import GearShift from "@/components/landing/GearShift";
 import data from "@/data/estimates.json";
 import { formatNumber } from "@/lib/site";
 
+const CAR_NAMES = data.cars.map((car) => car.name);
 const KM_SCALE = { min: 0, max: 160_000, major: 20_000, minor: 10_000 };
 const YEAR_SCALE = { min: 2004, max: 2020, major: 2, minor: 1 };
 
@@ -22,30 +24,14 @@ export default function Demo() {
   return (
     <section id="essai" className="band bg-paper py-16 md:py-24">
       <h2 data-reveal="wipe" className="title text-center">Prenez le volant de l&apos;estimation</h2>
-      <p data-reveal="rise" className="mx-auto mt-4 max-w-[52ch] text-center text-lg">
-        Choisissez un modèle, puis tournez les aiguilles ou tapez une valeur dans
-        les compteurs : le prix change au tableau de bord.
+      <p data-reveal="rise" className="mx-auto mt-4 max-w-[68ch] text-center text-lg">
+        Passez une vitesse pour changer de modèle, puis tournez les aiguilles ou
+        tapez une valeur dans les compteurs : le prix change au tableau de bord.
       </p>
 
-      <fieldset data-reveal="rise" className="mt-8">
-        <legend className="sr-only">Modèle</legend>
-        <div className="flex flex-wrap justify-center gap-4">
-          {data.cars.map((item, i) => (
-            <label key={item.name} className="btn btn-ghost cursor-pointer">
-              <input
-                type="radio"
-                name="car"
-                className="sr-only"
-                checked={i === index}
-                onChange={() => setIndex(i)}
-              />
-              {item.name}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <GearShift legend="Modèle" name="car" options={CAR_NAMES} value={index} onChange={setIndex} />
 
-      <div data-reveal="rise" className="mt-10 grid items-center gap-x-6 gap-y-10 rounded-[36px] bg-panel px-5 py-10 text-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,1fr)] lg:rounded-[140px_140px_48px_48px] lg:px-12 lg:py-12">
+      <div data-reveal="rise" className="mt-7 grid items-center gap-x-6 gap-y-10 rounded-[36px] bg-panel px-5 py-10 text-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,1fr)] lg:rounded-[140px_140px_48px_48px] lg:px-12 lg:py-12">
         <div className="lg:order-2">
           <output htmlFor="km year" className="block text-center">
             <span className="block font-display text-2xl font-bold">{car.name}</span>
