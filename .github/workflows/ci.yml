@@ -42,8 +42,8 @@ jobs:
       - name: Get the data and model from DVC
         uses: ./.github/actions/dvc-pull
         with:
-          key-id: ${{ secrets.B2_KEY_ID }}
-          application-key: ${{ secrets.B2_APPLICATION_KEY }}
+          key-id: ${{ secrets.DVC_KEY_ID }}
+          secret-key: ${{ secrets.DVC_SECRET_KEY }}
       - run: ruff check .
       - name: Check the model quality
         env:
@@ -80,8 +80,8 @@ jobs:
       - name: Get the data and model from DVC
         uses: ./.github/actions/dvc-pull
         with:
-          key-id: ${{ secrets.B2_KEY_ID }}
-          application-key: ${{ secrets.B2_APPLICATION_KEY }}
+          key-id: ${{ secrets.DVC_KEY_ID }}
+          secret-key: ${{ secrets.DVC_SECRET_KEY }}
       - name: Start the whole backend
         working-directory: backend
         run: docker compose up --build -d --wait --wait-timeout 180
