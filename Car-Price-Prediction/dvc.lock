@@ -1,0 +1,59 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+    - path: data/cars.csv
+      hash: md5
+      md5: 08c5f2987e4e9366b11011e7f12aee92
+      size: 1041637
+    - path: src/prepare.py
+      hash: md5
+      md5: 9d54bc2ceea881cec5c3cec22767ec6a
+      size: 1485
+    outs:
+    - path: data/cars_clean.csv
+      hash: md5
+      md5: 69bfe2835715ceda91fe2eadbc65e8ab
+      size: 803747
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: data/cars.csv
+      hash: md5
+      md5: 08c5f2987e4e9366b11011e7f12aee92
+      size: 1041637
+    - path: data/cars_clean.csv
+      hash: md5
+      md5: 69bfe2835715ceda91fe2eadbc65e8ab
+      size: 803747
+    - path: src/prepare.py
+      hash: md5
+      md5: 9d54bc2ceea881cec5c3cec22767ec6a
+      size: 1485
+    - path: src/train.py
+      hash: md5
+      md5: 816e8adc9b6739b9ae5c1b681d617c41
+      size: 3829
+    params:
+      src/params.py:
+        CV_FOLDS: 5
+        RANDOM_FOREST:
+          n_estimators: 300
+          min_samples_leaf: 2
+          max_features: 0.4
+        SEED: 42
+        TEST_SIZE: 0.2
+    outs:
+    - path: models/metrics.json
+      hash: md5
+      md5: 7dab946ad365853ddc9ce41dba5a44d7
+      size: 1116
+    - path: models/model.joblib
+      hash: md5
+      md5: 5aa55b02bb310e3de8dce2ea3fb59e27
+      size: 18000088
+    - path: models/model.pkl
+      hash: md5
+      md5: 334f313c849d3ada42a5b73878a2fd87
+      size: 56697974

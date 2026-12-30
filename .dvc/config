@@ -1,4 +1,7 @@
 [core]
-    remote = fast-and-curious
-['remote "fast-and-curious"']
-    url = gdrive://1_xfr_CSbHJtWWTdr1O94C3E3gR9oLTog
+    analytics = false
+    autostage = false
+    remote = partage
+['remote "partage"']
+    url = s3://fast-and-curious/dvc
+    endpointurl = https://s3.eu-central-003.backblazeb2.com
