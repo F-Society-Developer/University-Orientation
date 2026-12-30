@@ -4,6 +4,7 @@ import pickle
 
 import joblib
 import numpy as np
+from params import CV_FOLDS, RANDOM_FOREST, SEED, TEST_SIZE
 from prepare import CATEGORICAL, FEATURES, NUMERIC, ROOT, TARGET, load_clean
 from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
 from sklearn.dummy import DummyRegressor
@@ -11,12 +12,10 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.impute import SimpleImputer
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import Ridge
-from sklearn.metrics import mean_absolute_error, r2_score
+from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 from sklearn.model_selection import KFold, cross_val_score, train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
-
-SEED = 42
 
 
 def build(regressor):
@@ -34,18 +33,18 @@ MODELS = {
     "Référence (prix médian)": build(DummyRegressor(strategy="median")),
     "Régression linéaire (Ridge)": build(Ridge()),
     "Random Forest": build(RandomForestRegressor(
-        n_estimators=300, min_samples_leaf=2, max_features=0.4, random_state=SEED, n_jobs=-1)),
+        **RANDOM_FOREST, random_state=SEED, n_jobs=-1)),
 }
 
 
 def main():
     df = load_clean()
     X, y = df[FEATURES], df[TARGET]
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=SEED)
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=TEST_SIZE, random_state=SEED)
     print(f"{len(df)} annonces : {len(X_train)} entraînement, {len(X_test)} test")
 
     # Le choix du modèle se fait par validation croisée, sans toucher au test.
-    cv = KFold(5, shuffle=True, random_state=SEED)
+    cv = KFold(CV_FOLDS, shuffle=True, random_state=SEED)
     cv_mae = {
         name: -cross_val_score(m, X_train, y_train, cv=cv, scoring="neg_mean_absolute_error").mean()
         for name, m in MODELS.items()
@@ -59,6 +58,7 @@ def main():
             "modele": name,
             "mae_validation": round(cv_mae[name]),
             "mae_test": round(mean_absolute_error(y_test, pred)),
+            "rmse_test": round(root_mean_squared_error(y_test, pred)),
             "r2_test": round(r2_score(y_test, pred), 3),
             "erreur_mediane_pct": round(float(np.median(abs(pred - y_test) / y_test)) * 100, 1),
         })
@@ -75,6 +75,8 @@ def main():
         pickle.dump(MODELS[best], file)
     (ROOT / "models" / "metrics.json").write_text(json.dumps({
         "meilleur": best, "nb_annonces": len(df), "resultats": results, "importance": importance,
+        # Le meilleur à part : « dvc metrics » ne lit pas les listes.
+        "test": {k: v for r in results if r["modele"] == best for k, v in r.items() if k != "modele"},
     }, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
