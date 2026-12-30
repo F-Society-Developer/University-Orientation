@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 import type { useEstimateForm } from "@/hooks/useEstimateForm";
-import type { Estimate } from "@/types/api";
+import type { Account, Estimate } from "@/types/api";
 
 // Mise en page
 
@@ -127,3 +127,23 @@ export type RoadMap = {
   /** Distances des passages piétons, un par section. */
   stops: number[];
 };
+
+// Espace client et administration
+
+export type CounterProps = { label: string; value: number; digits: number };
+
+export type ConfirmButtonProps = {
+  label: string;
+  /** Ce que l'action va faire, montré avant de la lancer. */
+  question: string;
+  busy?: boolean;
+  className?: string;
+  onConfirm: () => void;
+};
+
+export type QueryStateProps = {
+  query: { isLoading: boolean; isLoadingError: boolean; error: Error | null; refetch: () => unknown };
+  text: string;
+};
+
+export type UserRowProps = { user: Account; self: boolean };
