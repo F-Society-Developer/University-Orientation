@@ -66,6 +66,39 @@ dvc remote add --local -d stockage ~/dvc-stockage
 
 `cars.csv` reste dans Git : la CI et l'image Docker en ont besoin, sans passer par DVC.
 
+## Suivi des entraînements avec MLflow
+
+Chaque entraînement (`dvc repro` ou `src/train.py`) enregistre ses réglages, ses scores et le modèle retenu dans MLflow.
+Les données de suivi (`mlflow.db`, `mlruns/`) restent sur la machine, hors de Git. Pour les consulter :
+
+```bash
+.venv/bin/python -m mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+
+`MLFLOW_TRACKING_URI` permet d'utiliser un serveur commun. Si MLflow n'est pas installé (CI, image Docker), l'entraînement se fait sans suivi.
+Chaque entraînement suivi ajoute environ 60 Mo dans `mlruns/`.
+
+## Publication sur Hugging Face
+
+Copier `.env.example` vers `.env` et remplir `HF_REPO_ID` et `HF_TOKEN` (token avec droit d'écriture, à ne pas commiter), puis :
+
+```bash
+.venv/bin/python src/publish_hf.py
+```
+
+Le dépôt est privé par défaut (`HF_PRIVATE=false` pour le rendre public).
+
+## API autonome
+
+Au démarrage, l'API télécharge le modèle depuis Hugging Face. `MODEL_PATH` lui fait utiliser le modèle local :
+
+```bash
+MODEL_PATH=models/model.joblib .venv/bin/python -m uvicorn api.main:app --reload
+.venv/bin/python -m unittest discover -s api/tests -v
+```
+
+Documentation interactive : http://127.0.0.1:8000/docs. Les prix sont en INR.
+
 ## Données
 
 « Vehicle dataset » (CarDekho), fichier `Car details v3.csv` :
@@ -108,6 +141,9 @@ Les colonnes les plus utiles sont l'année, la puissance, puis la cylindrée.
 - `src/prepare.py` : nettoyage
 - `src/train.py` : entraînement et évaluation
 - `src/params.py` : réglages de l'entraînement
+- `src/tracking.py` : suivi MLflow
+- `src/publish_hf.py` : publication sur Hugging Face
+- `api/` : API autonome
 - `dvc.yaml`, `dvc.lock` : pipeline DVC et versions exactes des fichiers
 - `app.py` : application Streamlit
 - `models/model.joblib` : modèle entraîné, utilisé par l'application
