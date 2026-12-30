@@ -1,0 +1,3 @@
+# For hosts that build from Git (Render): data and model are in DVC, not in Git,
+# so start from the image CI publishes, which contains both.
+FROM ghcr.io/f-society-developer/fast-and-curious-backend:latest
