@@ -37,6 +37,9 @@ export type Pair = [number, number];
 
 export type SceneSize = { width: number; height: number; gap: { top: number; height: number } };
 
+/** Animation du hero liée au défilement ; `draw` reçoit l'avancement, de 0 à 1. */
+export type ScrollScene = { measure: () => void; draw: (t: number) => void };
+
 // Formulaire d'estimation
 
 export type ChoicesProps = {
