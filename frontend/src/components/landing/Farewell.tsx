@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import TopCar from "@/components/landing/TopCar";
-import { clamp, pointAt, ROAD_MARGIN, smooth } from "@/lib/road";
+import { clamp, pointAt, ROAD_MARGIN, ROAD_WIDTH, smooth } from "@/lib/road";
 import type { Pair, RoadPoint, SceneSize } from "@/types/components";
 
 const DURATION = 9000;
@@ -68,7 +68,7 @@ function layout({ width, height, gap }: SceneSize) {
 
   const routes = [sample(start, [...trunk, branch(up)]), sample(start, [...trunk, branch(down)])];
   const forkAt = routes[0][trunk.length * SAMPLES].d;
-  const [from, to] = wide ? [50, 96] : [60, 60];
+  const [from, to] = wide ? [ROAD_WIDTH, 96] : [60, 60];
   /** Largeur de la route : elle s'élargit, comme si la caméra descendait. */
   const breadth = (d: number) => from + (to - from) * smooth(d / (forkAt * 0.8));
 
@@ -209,7 +209,7 @@ export default function Farewell() {
             <path key={i} d={d} fill="none" stroke="#fff" strokeWidth="2.5" strokeDasharray="20 18" />
           ))}
         </svg>
-        <TopCar ref={first} className="farewell-car" color="#fff" />
+        <TopCar ref={first} className="farewell-car" color="#fff" stripe="var(--color-flame)" />
         <TopCar ref={second} className="farewell-car" />
       </div>
       <div ref={gap} className="farewell-gap" aria-hidden />
