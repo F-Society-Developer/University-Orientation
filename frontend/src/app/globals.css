@@ -584,6 +584,39 @@ body {
   --car: min(1150px, calc((100svh - 325px) * 2), calc(100vw - 40px));
 }
 
+/* Hero épinglé pendant l'animation de défilement, voir lib/heroScene.ts. La section
+   suivante se met en place derrière lui ; il s'efface à la fin. */
+.hero {
+  justify-content: center;
+  min-height: 100lvh;
+  /* le menu (70 px) occupe le haut du premier écran */
+  padding-bottom: calc(100lvh - 100svh + 80px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-stage {
+    position: relative;
+    z-index: 30;
+    pointer-events: none;
+  }
+
+  .hero-stage::after {
+    content: "";
+    display: block;
+    height: 200lvh;
+  }
+
+  .hero-stage + .road-zone {
+    margin-top: -100lvh;
+  }
+
+  .hero {
+    position: sticky;
+    top: 0;
+    pointer-events: auto;
+  }
+}
+
 /* Le nom passe derrière la voiture : le bas des lettres est caché par le toit */
 .hero-name {
   margin-bottom: calc(var(--car) * -0.122);
@@ -653,6 +686,7 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  will-change: transform; /* calque à part : le départ de la voiture reste fluide */
   mask-image: radial-gradient(var(--rx) var(--ry) at var(--cx) var(--cy), #000 88%, transparent);
 }
 
@@ -690,7 +724,7 @@ body {
 
 .xray {
   width: var(--car);
-  /* Départ par la gauche au défilement, voir Hero.tsx */
+  /* Départ par la gauche au défilement, voir lib/heroScene.ts */
   translate: calc(var(--leave, 0) * (-50vw - 55%));
   --reveal: 0px;
   --spot: circle var(--reveal) at var(--x, 50%) var(--y, 50%);
@@ -708,6 +742,23 @@ body {
 
 .xray-skeleton {
   mask-image: radial-gradient(var(--spot), #000 88%, transparent 100%);
+}
+
+.hero[data-moving] .hero-texts {
+  will-change: opacity;
+}
+
+/* Pas d'effet squelette pendant l'animation de défilement : ses masques la ralentissent */
+.hero[data-moving] .xray {
+  pointer-events: none;
+}
+
+.hero[data-moving] .xray-body {
+  mask-image: none;
+}
+
+.hero[data-moving] .xray-skeleton {
+  visibility: hidden;
 }
 
 /* Apparition à l'arrivée sur une page ; au défilement, voir Reveals.tsx */
