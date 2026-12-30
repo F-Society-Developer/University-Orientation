@@ -10,7 +10,7 @@
 | `frontend` | Lint, build |
 | `docker` | After `backend`: DVC pull, start Compose, check the model; on `develop`, publish `ghcr.io/<owner>/<repository>-backend` |
 
-DVC access needs the repository secrets `B2_KEY_ID` and `B2_APPLICATION_KEY`. Pull requests from forks do not receive them, so their CI fails.
+DVC access needs the repository secrets `DVC_KEY_ID` and `DVC_SECRET_KEY`: S3 credentials generated from a Hugging Face token that can write to the bucket. Pull requests from forks do not receive them, so their CI fails.
 
 ## Backend
 
