@@ -23,3 +23,15 @@ cd frontend && npm ci && npm run dev      # site: http://localhost:3000
 ```
 
 Frontend settings: [frontend/README.md](frontend/README.md).
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Backend](docs/BACKEND.md)
+- [API](docs/API.md)
+- [Frontend](docs/FRONTEND.md)
+- [Machine learning](docs/ML.md)
+- [Monitoring](docs/MONITORING.md)
+- [Deployment](docs/DEPLOYMENT.md)
+- [OCR](docs/OCR.md)
+- [Roadmap](ROADMAP.md)
