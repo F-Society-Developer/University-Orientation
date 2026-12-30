@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request
 from app.api.routes.admin_audit_events import (
     router as admin_audit_events_router,
 )
+from app.api.routes.admin_feedback import router as admin_feedback_router
 from app.api.routes.admin_models import (
     router as admin_models_router,
 )
@@ -66,6 +67,7 @@ app.include_router(catalog_router)
 app.include_router(predictions_router)
 app.include_router(admin_users_router)
 app.include_router(admin_models_router)
+app.include_router(admin_feedback_router)
 app.include_router(admin_monitoring_router)
 app.include_router(admin_audit_events_router)
 app.include_router(admin_stats_router)
