@@ -6,11 +6,11 @@
 
 | Job | Steps |
 |---|---|
-| `backend` | Lint, train, migrations, tests |
+| `backend` | DVC pull, lint, migrations, tests |
 | `frontend` | Lint, build |
-| `docker` | Start Compose, check the model; on `develop`, publish `ghcr.io/<owner>/<repository>-backend` |
+| `docker` | After `backend`: DVC pull, start Compose, check the model; on `develop`, publish `ghcr.io/<owner>/<repository>-backend` |
 
-The `docker` job does not wait for the other jobs, so an image can be published while tests fail.
+DVC access needs the repository secrets `B2_KEY_ID` and `B2_APPLICATION_KEY`. Pull requests from forks do not receive them, so their CI fails.
 
 ## Backend
 

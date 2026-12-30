@@ -15,6 +15,7 @@ Used-car price estimation: website, API, model, CI and monitoring. Academic proj
 ## Quick start
 
 ```bash
+dvc pull -r partage                        # data and model (needs a storage key)
 cd backend && docker compose up --build   # API: http://localhost:8000/docs
 ```
 

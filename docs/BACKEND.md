@@ -28,13 +28,14 @@ FastAPI, SQLAlchemy, Alembic, PostgreSQL, Python 3.14. Endpoints: [API](API.md).
 
 ## Run
 
+First get the data and model with `dvc pull -r partage` ([ML](ML.md)).
+
 With Docker, from `backend/`: `docker compose up --build`. See [README.Docker.md](../backend/README.Docker.md).
 
 Without Docker, with PostgreSQL running and `backend/.env` filled from `.env.example`:
 
 ```bash
 pip install -r requirements-dev.txt
-python ../Car-Price-Prediction/src/train.py
 alembic upgrade head
 python -m app.ml.pipeline --register-only
 uvicorn app.main:app --reload

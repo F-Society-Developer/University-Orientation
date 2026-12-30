@@ -1,6 +1,6 @@
 # Running the backend with Docker
 
-You need Docker with Compose 2.24 or later. Run these from the `backend/` folder.
+You need Docker with Compose 2.24 or later. Get the data and model first with `dvc pull -r partage` (see the [ML documentation](../docs/ML.md)), then run these from the `backend/` folder.
 
 | Task | Command |
 |---|---|
