@@ -1,3 +1,7 @@
 [core]
     analytics = false
     autostage = false
+    remote = partage
+['remote "partage"']
+    url = s3://fast-and-curious/dvc
+    endpointurl = https://s3.eu-central-003.backblazeb2.com
