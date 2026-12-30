@@ -26,7 +26,6 @@ stages:
           - RANDOM_FOREST
     outs:
       - models/model.joblib
-      - models/model.pkl
     metrics:
       # Reste dans Git : petit, et lu par la CI et le backend
       - models/metrics.json:
