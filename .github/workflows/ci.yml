@@ -48,6 +48,10 @@ jobs:
           # Fails if code or data changed without `dvc repro`.
           pipx run --spec "dvc[s3]==3.68.0" dvc status --quiet
       - run: ruff check .
+      - name: Check the model quality
+        env:
+          MODEL_INFO_URL: ${{ vars.BACKEND_URL && format('{0}/model/info', vars.BACKEND_URL) || '' }}
+        run: python -m app.ml.check_model
       - run: alembic upgrade head
       - run: alembic check
       - run: pytest -q
